@@ -24,7 +24,7 @@ export default function Cart({
     couponError,
     bannerCoupons,
 }: Props) {
-    const { storeSettings } = usePage<SharedPageProps>().props;
+    const { auth, storeSettings } = usePage<SharedPageProps>().props;
     const cepForm = useForm({ cep: cep ?? '' });
     const couponForm = useForm({ code: '' });
 
@@ -318,6 +318,11 @@ export default function Cart({
                             >
                                 Ir para Verificação e Checkout
                             </Link>
+                            {!auth?.user && summary.can_checkout && (
+                                <p className="mt-2.5 text-center text-xs text-zinc-500 dark:text-zinc-400">
+                                    Na próxima etapa, entre ou crie sua conta mantendo este carrinho e cupons salvos.
+                                </p>
+                            )}
                         </div>
                     </aside>
                 </div>

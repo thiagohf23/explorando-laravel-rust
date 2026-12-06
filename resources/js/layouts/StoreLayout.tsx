@@ -39,6 +39,8 @@ export default function StoreLayout({ children }: { children: ReactNode }) {
 
     const themePreset = storeSettings?.theme_preset ?? 'natal';
     const showSnow = Boolean(storeSettings?.snow_enabled && themePreset === 'natal');
+    const pathname = page.url.split('?')[0] || '/';
+    const showMobileBar = pathname !== '/login' && pathname !== '/register';
 
     const topBarGradient =
         themePreset === 'natal'
@@ -218,7 +220,11 @@ export default function StoreLayout({ children }: { children: ReactNode }) {
                 {children}
             </main>
 
-            <footer className="relative z-10 mt-16 border-t border-zinc-200 bg-white/80 pt-8 pb-[calc(6.75rem+env(safe-area-inset-bottom))] text-xs text-zinc-500 md:pb-8 dark:border-zinc-800 dark:bg-zinc-950/80 dark:text-zinc-400">
+            <footer
+                className={`relative z-10 mt-16 border-t border-zinc-200 bg-white/80 pt-8 text-xs text-zinc-500 md:pb-8 dark:border-zinc-800 dark:bg-zinc-950/80 dark:text-zinc-400 ${
+                    showMobileBar ? 'pb-[calc(6.75rem+env(safe-area-inset-bottom))]' : 'pb-8'
+                }`}
+            >
                 <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-4 sm:flex-row sm:px-6">
                     <p>
                         <strong className="text-zinc-800 dark:text-zinc-200">{name || 'LojaRust'}</strong> · Laravel for
@@ -240,16 +246,18 @@ export default function StoreLayout({ children }: { children: ReactNode }) {
                 </div>
             </footer>
 
-            <ScrollToTop />
+            <ScrollToTop hasBottomBar={showMobileBar} />
 
-            <MobileBottomBar
-                currentUrl={page.url}
-                cartCount={cartCount ?? 0}
-                user={auth?.user ?? null}
-                isDark={isDark}
-                onToggleTheme={toggleTheme}
-                themePreset={themePreset}
-            />
+            {showMobileBar && (
+                <MobileBottomBar
+                    currentUrl={page.url}
+                    cartCount={cartCount ?? 0}
+                    user={auth?.user ?? null}
+                    isDark={isDark}
+                    onToggleTheme={toggleTheme}
+                    themePreset={themePreset}
+                />
+            )}
         </div>
     );
 }
