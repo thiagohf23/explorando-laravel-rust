@@ -1,13 +1,17 @@
-use laravel::model::{Faker, IntoCreate, create, factory, model};
+use laravel::model::{BelongsTo, Faker, IntoCreate, create, factory, model};
 use laravel::numeric::Decimal;
 use laravel::prelude::Str;
 use laravel::time::Timestamp;
+
+use crate::models::{Badge, Category};
 
 #[model(route_key = "slug")]
 pub struct Product {
     pub id: u64,
     pub name: String,
     pub slug: String,
+    #[default]
+    pub category_id: Option<u64>,
     pub category: String,
     pub description: String,
     pub price: Decimal,
@@ -15,11 +19,18 @@ pub struct Product {
     pub weight_grams: i32,
     #[default]
     pub stock: i32,
+    #[default]
+    pub badge_id: Option<u64>,
     pub badge: Option<String>,
     #[default]
     pub is_active: bool,
     pub created_at: Timestamp,
     pub updated_at: Timestamp,
+
+    #[belongs_to(foreign_key = "category_id")]
+    pub category_rel: BelongsTo<Option<Category>>,
+    #[belongs_to(foreign_key = "badge_id")]
+    pub badge_rel: BelongsTo<Option<Badge>>,
 }
 
 #[factory(Product)]

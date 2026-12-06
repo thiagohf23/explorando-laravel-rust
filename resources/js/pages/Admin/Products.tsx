@@ -1,44 +1,56 @@
-import { Head, router, useForm } from '@inertiajs/react';
+import { Head, Link, router, useForm } from '@inertiajs/react';
 import { useState } from 'react';
 
 import AdminNav from '../../components/AdminNav';
 import StoreLayout from '../../layouts/StoreLayout';
-import { formatBRL, formatWeight } from '../../lib/format';
-import type { Product } from '../../types/store';
+import { formatBRL, formatWeight, tokenBadgeClass } from '../../lib/format';
+import type { Badge, Category, Product } from '../../types/store';
 
 interface Props {
     products: Product[];
+    categories: Category[];
+    badges: Badge[];
 }
 
-export default function AdminProducts({ products }: Props) {
+export default function AdminProducts({ products, categories, badges }: Props) {
     const [editingId, setEditingId] = useState<number | null>(null);
+    const defaultCategory = categories[0];
 
     const createForm = useForm({
         name: '',
         slug: '',
-        category: 'Periféricos',
+        category_id: defaultCategory ? String(defaultCategory.id) : '',
+        category: defaultCategory ? defaultCategory.name : 'Periféricos',
         description: '',
         price: '199.90',
         weight_grams: 450,
         stock: 10,
-        badge: 'Novidade',
+        badge_id: '',
+        badge: '',
         is_active: true,
     });
 
     const editForm = useForm({
         name: '',
         slug: '',
+        category_id: '',
         category: '',
         description: '',
         price: '',
         weight_grams: 450,
         stock: 0,
+        badge_id: '',
         badge: '',
         is_active: true,
     });
 
     function submitCreate(event: React.FormEvent) {
         event.preventDefault();
+        createForm.transform((data) => ({
+            ...data,
+            category_id: data.category_id ? Number(data.category_id) : null,
+            badge_id: data.badge_id ? Number(data.badge_id) : null,
+        }));
         createForm.post('/admin/products', {
             preserveScroll: true,
             onSuccess: () => createForm.reset(),
@@ -47,14 +59,23 @@ export default function AdminProducts({ products }: Props) {
 
     function startEdit(product: Product) {
         setEditingId(product.id);
+        const matchedCat =
+            categories.find((c) => c.id === product.category_id) ??
+            categories.find((c) => c.name.toLowerCase() === product.category.toLowerCase());
+        const matchedBadge =
+            badges.find((b) => b.id === product.badge_id) ??
+            badges.find((b) => product.badge && b.name.toLowerCase() === product.badge.toLowerCase());
+
         editForm.setData({
             name: product.name,
             slug: product.slug,
+            category_id: matchedCat ? String(matchedCat.id) : '',
             category: product.category,
             description: product.description,
             price: String(product.price),
             weight_grams: product.weight_grams,
             stock: product.stock,
+            badge_id: matchedBadge ? String(matchedBadge.id) : '',
             badge: product.badge ?? '',
             is_active: product.is_active,
         });
@@ -62,6 +83,11 @@ export default function AdminProducts({ products }: Props) {
 
     function submitEdit(event: React.FormEvent, productId: number) {
         event.preventDefault();
+        editForm.transform((data) => ({
+            ...data,
+            category_id: data.category_id ? Number(data.category_id) : null,
+            badge_id: data.badge_id ? Number(data.badge_id) : null,
+        }));
         editForm.patch(`/admin/products/${productId}`, {
             preserveScroll: true,
             onSuccess: () => setEditingId(null),
@@ -84,14 +110,24 @@ export default function AdminProducts({ products }: Props) {
                     Gerenciar Produtos
                 </h1>
                 <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
-                    Cadastre novos itens, ajuste estoque e destaque selos promocionais na vitrine.
+                    Vincule produtos a categorias (eletrônicos ou não) e aplique badges cadastradas no catálogo.
                 </p>
             </div>
 
             <AdminNav />
 
             <section className="mb-8 rounded-2xl border border-zinc-200 bg-white p-6 shadow-xs dark:border-zinc-800 dark:bg-zinc-900">
-                <h2 className="mb-4 text-base font-semibold text-zinc-950 dark:text-white">Novo Produto</h2>
+                <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+                    <h2 className="text-base font-semibold text-zinc-950 dark:text-white">Novo Produto</h2>
+                    <div className="flex gap-3 text-xs">
+                        <Link href="/admin/categories" className="text-[#F53003] hover:underline">
+                            + Nova categoria
+                        </Link>
+                        <Link href="/admin/badges" className="text-[#F53003] hover:underline">
+                            + Nova badge
+                        </Link>
+                    </div>
+                </div>
 
                 <form onSubmit={submitCreate} className="grid grid-cols-1 gap-4 sm:grid-cols-6">
                     <div className="sm:col-span-3">
@@ -108,7 +144,7 @@ export default function AdminProducts({ products }: Props) {
                         )}
                     </div>
 
-                    <div className="sm:col-span-2">
+                    <div className="sm:col-span-3">
                         <label className="mb-1 block text-xs font-medium text-zinc-700 dark:text-zinc-300">
                             Slug (opcional)
                         </label>
@@ -124,19 +160,34 @@ export default function AdminProducts({ products }: Props) {
                         )}
                     </div>
 
-                    <div className="sm:col-span-1">
+                    <div className="sm:col-span-2">
                         <label className="mb-1 block text-xs font-medium text-zinc-700 dark:text-zinc-300">
                             Categoria
                         </label>
-                        <input
-                            type="text"
-                            value={createForm.data.category}
-                            onChange={(e) => createForm.setData('category', e.target.value)}
+                        <select
+                            value={createForm.data.category_id}
+                            onChange={(e) => {
+                                const selected = categories.find((c) => String(c.id) === e.target.value);
+                                createForm.setData({
+                                    ...createForm.data,
+                                    category_id: e.target.value,
+                                    category: selected?.name ?? '',
+                                });
+                            }}
                             className={inputClass}
-                        />
+                        >
+                            {categories.map((cat) => (
+                                <option key={cat.id} value={String(cat.id)}>
+                                    {cat.icon} {cat.name} ({cat.is_electronic ? 'Eletrônico' : 'Não eletrônico'})
+                                </option>
+                            ))}
+                        </select>
+                        {createForm.errors.category && (
+                            <p className="mt-1 text-xs text-red-600 dark:text-red-400">{createForm.errors.category}</p>
+                        )}
                     </div>
 
-                    <div className="sm:col-span-2">
+                    <div className="sm:col-span-1">
                         <label className="mb-1 block text-xs font-medium text-zinc-700 dark:text-zinc-300">
                             Preço (R$)
                         </label>
@@ -175,17 +226,32 @@ export default function AdminProducts({ products }: Props) {
                         />
                     </div>
 
-                    <div className="sm:col-span-2">
+                    <div className="sm:col-span-1">
                         <label className="mb-1 block text-xs font-medium text-zinc-700 dark:text-zinc-300">
                             Selo / Badge
                         </label>
-                        <input
-                            type="text"
-                            value={createForm.data.badge}
-                            onChange={(e) => createForm.setData('badge', e.target.value)}
-                            placeholder="Oferta Natal, Novo..."
+                        <select
+                            value={createForm.data.badge_id}
+                            onChange={(e) => {
+                                const selected = badges.find((b) => String(b.id) === e.target.value);
+                                createForm.setData({
+                                    ...createForm.data,
+                                    badge_id: e.target.value,
+                                    badge: selected?.name ?? '',
+                                });
+                            }}
                             className={inputClass}
-                        />
+                        >
+                            <option value="">Sem badge editorial</option>
+                            {badges
+                                .filter((b) => b.is_active)
+                                .map((badge) => (
+                                    <option key={badge.id} value={String(badge.id)}>
+                                        {badge.icon ? `${badge.icon} ` : ''}
+                                        {badge.name}
+                                    </option>
+                                ))}
+                        </select>
                     </div>
 
                     <div className="sm:col-span-6">
@@ -238,7 +304,7 @@ export default function AdminProducts({ products }: Props) {
                                 onSubmit={(e) => submitEdit(e, product.id)}
                                 className="grid grid-cols-1 gap-3 sm:grid-cols-6"
                             >
-                                <div className="sm:col-span-3">
+                                <div className="sm:col-span-2">
                                     <label className="mb-1 block text-xs text-zinc-500">Nome</label>
                                     <input
                                         type="text"
@@ -249,21 +315,51 @@ export default function AdminProducts({ products }: Props) {
                                 </div>
                                 <div className="sm:col-span-2">
                                     <label className="mb-1 block text-xs text-zinc-500">Categoria</label>
-                                    <input
-                                        type="text"
-                                        value={editForm.data.category}
-                                        onChange={(e) => editForm.setData('category', e.target.value)}
+                                    <select
+                                        value={editForm.data.category_id}
+                                        onChange={(e) => {
+                                            const selected = categories.find((c) => String(c.id) === e.target.value);
+                                            editForm.setData({
+                                                ...editForm.data,
+                                                category_id: e.target.value,
+                                                category: selected?.name ?? editForm.data.category,
+                                            });
+                                        }}
                                         className={inputClass}
-                                    />
+                                    >
+                                        {!editForm.data.category_id && (
+                                            <option value="">{editForm.data.category} (legado)</option>
+                                        )}
+                                        {categories.map((cat) => (
+                                            <option key={cat.id} value={String(cat.id)}>
+                                                {cat.icon} {cat.name} (
+                                                {cat.is_electronic ? 'Eletrônico' : 'Não eletrônico'})
+                                            </option>
+                                        ))}
+                                    </select>
                                 </div>
-                                <div className="sm:col-span-1">
+                                <div className="sm:col-span-2">
                                     <label className="mb-1 block text-xs text-zinc-500">Badge</label>
-                                    <input
-                                        type="text"
-                                        value={editForm.data.badge}
-                                        onChange={(e) => editForm.setData('badge', e.target.value)}
+                                    <select
+                                        value={editForm.data.badge_id}
+                                        onChange={(e) => {
+                                            const selected = badges.find((b) => String(b.id) === e.target.value);
+                                            editForm.setData({
+                                                ...editForm.data,
+                                                badge_id: e.target.value,
+                                                badge: selected?.name ?? '',
+                                            });
+                                        }}
                                         className={inputClass}
-                                    />
+                                    >
+                                        <option value="">Sem badge</option>
+                                        {badges.map((badge) => (
+                                            <option key={badge.id} value={String(badge.id)}>
+                                                {badge.icon ? `${badge.icon} ` : ''}
+                                                {badge.name}
+                                            </option>
+                                        ))}
+                                    </select>
                                 </div>
                                 <div className="sm:col-span-2">
                                     <label className="mb-1 block text-xs text-zinc-500">Preço (R$)</label>
@@ -335,12 +431,29 @@ export default function AdminProducts({ products }: Props) {
                                         <span className="text-base font-semibold text-zinc-950 dark:text-white">
                                             {product.name}
                                         </span>
-                                        <span className="rounded bg-zinc-100 px-2 py-0.5 text-xs text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">
-                                            {product.category}
+                                        <span className="rounded bg-zinc-100 px-2 py-0.5 text-xs text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">
+                                            {product.category_icon ?? '📦'} {product.category}
+                                        </span>
+                                        <span
+                                            className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                                                (product.is_electronic ?? true)
+                                                    ? 'bg-sky-100 text-sky-800 dark:bg-sky-950/60 dark:text-sky-200'
+                                                    : 'bg-stone-200 text-stone-800 dark:bg-stone-800 dark:text-stone-200'
+                                            }`}
+                                        >
+                                            {(product.is_electronic ?? true) ? 'Eletrônico' : 'Não eletrônico'}
                                         </span>
                                         {product.badge && (
-                                            <span className="rounded-full bg-orange-50 px-2 py-0.5 text-xs font-medium text-[#F53003] dark:bg-red-950/60 dark:text-red-300">
+                                            <span
+                                                className={`rounded-full px-2 py-0.5 text-xs font-medium ${tokenBadgeClass(product.badge_color)}`}
+                                            >
+                                                {product.badge_icon ? `${product.badge_icon} ` : ''}
                                                 {product.badge}
+                                            </span>
+                                        )}
+                                        {product.is_best_seller && (
+                                            <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-bold text-amber-800 dark:bg-amber-950/60 dark:text-amber-200">
+                                                🔥 {product.units_sold} vendido(s)
                                             </span>
                                         )}
                                         {!product.is_active && (

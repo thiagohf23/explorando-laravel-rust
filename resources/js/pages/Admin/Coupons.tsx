@@ -18,6 +18,7 @@ export default function AdminCoupons({ coupons }: Props) {
         discount_value: '10',
         min_subtotal: '',
         max_uses: '',
+        expires_at: '',
         show_banner: true,
         is_active: true,
     });
@@ -41,6 +42,7 @@ export default function AdminCoupons({ coupons }: Props) {
                 discount_value: coupon.discount_value,
                 min_subtotal: coupon.min_subtotal,
                 max_uses: coupon.max_uses,
+                expires_at: coupon.expires_at ? coupon.expires_at.slice(0, 10) : '',
                 show_banner: patch.show_banner ?? coupon.show_banner,
                 is_active: patch.is_active ?? coupon.is_active,
             },
@@ -161,7 +163,7 @@ export default function AdminCoupons({ coupons }: Props) {
                         />
                     </div>
 
-                    <div className="sm:col-span-6">
+                    <div className="sm:col-span-4">
                         <label className="mb-1 block text-xs font-medium text-zinc-700 dark:text-zinc-300">
                             Descrição
                         </label>
@@ -172,6 +174,23 @@ export default function AdminCoupons({ coupons }: Props) {
                             placeholder="Válido para todo o catálogo de Natal."
                             className={inputClass}
                         />
+                    </div>
+
+                    <div className="sm:col-span-2">
+                        <label className="mb-1 block text-xs font-medium text-zinc-700 dark:text-zinc-300">
+                            Validade (opcional)
+                        </label>
+                        <input
+                            type="date"
+                            value={createForm.data.expires_at}
+                            onChange={(e) => createForm.setData('expires_at', e.target.value)}
+                            className={inputClass}
+                        />
+                        {createForm.errors.expires_at && (
+                            <p className="mt-1 text-xs text-red-600 dark:text-red-400">
+                                {createForm.errors.expires_at}
+                            </p>
+                        )}
                     </div>
 
                     <div className="flex flex-wrap items-center justify-between gap-4 sm:col-span-6">
@@ -228,6 +247,9 @@ export default function AdminCoupons({ coupons }: Props) {
                                 Usos: {coupon.used_count}
                                 {coupon.max_uses ? ` / ${coupon.max_uses}` : ' (ilimitado)'}
                                 {coupon.min_subtotal ? ` · Mínimo ${formatBRL(coupon.min_subtotal)}` : ''}
+                                {coupon.expires_at
+                                    ? ` · Expira em ${new Date(coupon.expires_at).toLocaleDateString('pt-BR')}`
+                                    : ''}
                             </p>
                         </div>
 

@@ -5,17 +5,62 @@ export interface User {
     is_admin: boolean;
 }
 
+export interface Category {
+    id: number;
+    name: string;
+    slug: string;
+    icon: string;
+    color_token: string;
+    badge_label: string | null;
+    description: string | null;
+    is_electronic: boolean;
+    is_active: boolean;
+    sort_order: number;
+    active_products_count?: number;
+}
+
+export interface Badge {
+    id: number;
+    name: string;
+    slug: string;
+    color_token: string;
+    icon: string | null;
+    is_active: boolean;
+    products_count?: number;
+}
+
+export interface SearchTerm {
+    id: number;
+    term: string;
+    hits_count: number;
+    last_results_count: number;
+    last_searched_at: string;
+}
+
 export interface Product {
     id: number;
     name: string;
     slug: string;
+    category_id?: number | null;
     category: string;
     description: string;
     price: string;
     weight_grams: number;
     stock: number;
+    badge_id?: number | null;
     badge: string | null;
     is_active: boolean;
+    category_slug?: string;
+    is_electronic?: boolean;
+    category_icon?: string;
+    category_color?: string;
+    category_badge?: string | null;
+    badge_color?: string;
+    badge_icon?: string | null;
+    units_sold?: number;
+    search_score?: number;
+    is_best_seller?: boolean;
+    qualifies_free_shipping?: boolean;
 }
 
 export interface Coupon {

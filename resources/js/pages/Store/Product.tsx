@@ -2,25 +2,38 @@ import { Head, Link, router, usePage } from '@inertiajs/react';
 import { useState } from 'react';
 
 import CouponBanners from '../../components/CouponBanners';
+import ProductCard from '../../components/ProductCard';
 import StoreLayout from '../../layouts/StoreLayout';
 import { triggerFlyToCart } from '../../lib/flyToCart';
-import { formatBRL, formatWeight } from '../../lib/format';
-import type { Coupon, Product, SharedPageProps } from '../../types/store';
+import { formatBRL, formatWeight, tokenBadgeClass } from '../../lib/format';
+import type { Coupon, Product, SearchTerm, SharedPageProps, ShippingQuote } from '../../types/store';
 
 interface Props {
     product: Product;
     related: Product[];
     bannerCoupons: Coupon[];
+    topSearchTerms: SearchTerm[];
+    shippingPreview: ShippingQuote[] | null;
+    previewCep: string;
 }
 
-export default function ProductPage({ product, related, bannerCoupons }: Props) {
+export default function ProductPage({
+    product,
+    related,
+    bannerCoupons,
+    topSearchTerms,
+    shippingPreview,
+    previewCep,
+}: Props) {
     const { storeSettings } = usePage<SharedPageProps>().props;
     const [quantity, setQuantity] = useState(1);
     const [justAdded, setJustAdded] = useState(false);
 
+    const isElectronic = product.is_electronic ?? true;
+
     function submitCart(buyNow: boolean, sourceEl?: HTMLElement) {
         if (!buyNow && sourceEl) {
-            triggerFlyToCart(sourceEl, '🛍️');
+            triggerFlyToCart(sourceEl, product.category_icon ?? '🛍️');
             setJustAdded(true);
         }
 
@@ -46,28 +59,58 @@ export default function ProductPage({ product, related, bannerCoupons }: Props) 
         <StoreLayout>
             <Head title={`${product.name} — LojaRust`} />
 
-            <div className="mb-6">
+            <div className="mb-6 flex flex-wrap items-center justify-between gap-2">
                 <Link
                     href="/"
                     className="text-sm font-medium text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white"
                 >
                     ← Voltar para a vitrine
                 </Link>
+                <Link
+                    href={`/?category=${encodeURIComponent(product.category)}`}
+                    className="text-xs font-medium text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white"
+                >
+                    Ver tudo em {product.category} →
+                </Link>
             </div>
 
             <section className="rounded-2xl border border-zinc-200 bg-white p-6 shadow-xs sm:p-8 dark:border-zinc-800 dark:bg-zinc-900">
                 <div className="grid grid-cols-1 gap-8 lg:grid-cols-5">
                     <div className="lg:col-span-3">
-                        <div className="flex items-center gap-2">
-                            <span className="text-xs font-semibold tracking-wider text-zinc-500 uppercase dark:text-zinc-400">
-                                {product.category}
+                        <div className="flex flex-wrap items-center gap-2">
+                            <span className="inline-flex items-center gap-1 text-xs font-semibold tracking-wider text-zinc-600 uppercase dark:text-zinc-300">
+                                <span>{product.category_icon ?? '📦'}</span>
+                                <span>{product.category}</span>
                             </span>
+                            <span
+                                className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
+                                    isElectronic
+                                        ? 'bg-sky-100 text-sky-800 dark:bg-sky-950/70 dark:text-sky-200'
+                                        : 'bg-stone-200 text-stone-800 dark:bg-stone-800 dark:text-stone-200'
+                                }`}
+                            >
+                                {isElectronic ? 'Eletrônico' : 'Não eletrônico'}
+                            </span>
+                            {product.category_badge && (
+                                <span className="rounded-md bg-zinc-100 px-2 py-0.5 text-[11px] font-medium text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">
+                                    {product.category_badge}
+                                </span>
+                            )}
                             {product.badge && (
-                                <span className="rounded-full bg-orange-50 px-2.5 py-0.5 text-xs font-semibold text-[#F53003] dark:bg-red-950/60 dark:text-red-300">
-                                    {product.badge}
+                                <span
+                                    className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold ${tokenBadgeClass(product.badge_color)}`}
+                                >
+                                    {product.badge_icon && <span>{product.badge_icon}</span>}
+                                    <span>{product.badge}</span>
+                                </span>
+                            )}
+                            {product.is_best_seller && (
+                                <span className="rounded-full bg-amber-500 px-2.5 py-0.5 text-xs font-bold text-white">
+                                    🔥 Mais vendido ({product.units_sold})
                                 </span>
                             )}
                         </div>
+
                         <h1 className="mt-3 text-3xl font-semibold tracking-tight text-zinc-950 dark:text-white">
                             {product.name}
                         </h1>
@@ -95,6 +138,35 @@ export default function ProductPage({ product, related, bannerCoupons }: Props) 
                                 </dd>
                             </div>
                         </dl>
+
+                        {shippingPreview && shippingPreview.length > 0 && (
+                            <div className="mt-5 rounded-xl border border-zinc-200 p-4 text-xs dark:border-zinc-800">
+                                <div className="flex items-center justify-between gap-2">
+                                    <span className="font-semibold text-zinc-900 dark:text-zinc-100">
+                                        🚚 Estimativa de entrega (CEP {previewCep})
+                                    </span>
+                                    <Link href="/cart" className="text-[#F53003] hover:underline">
+                                        Alterar CEP no carrinho
+                                    </Link>
+                                </div>
+                                <div className="mt-2.5 grid grid-cols-1 gap-2 sm:grid-cols-3">
+                                    {shippingPreview.map((quote) => (
+                                        <div
+                                            key={quote.method}
+                                            className="rounded-lg bg-zinc-50 px-3 py-2 dark:bg-zinc-950/70"
+                                        >
+                                            <p className="font-semibold text-zinc-900 dark:text-zinc-100">
+                                                {quote.label}
+                                            </p>
+                                            <p className="text-zinc-500 dark:text-zinc-400">
+                                                {quote.days} dia(s) ·{' '}
+                                                {Number(quote.cost) === 0 ? 'Grátis' : formatBRL(quote.cost)}
+                                            </p>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+                        )}
                     </div>
 
                     <div className="flex flex-col justify-between rounded-xl border border-zinc-200 bg-zinc-50 p-6 lg:col-span-2 dark:border-zinc-800 dark:bg-zinc-950/80">
@@ -106,8 +178,9 @@ export default function ProductPage({ product, related, bannerCoupons }: Props) 
                                 {formatBRL(product.price)}
                             </p>
                             <p className="mt-1 text-xs text-zinc-600 dark:text-zinc-400">
-                                Frete grátis no PAC a partir de{' '}
-                                {formatBRL(storeSettings?.free_shipping_threshold ?? 299)}
+                                {product.qualifies_free_shipping
+                                    ? '✓ Este item já garante frete grátis no PAC!'
+                                    : `Frete grátis no PAC a partir de ${formatBRL(storeSettings?.free_shipping_threshold ?? 299)}`}
                             </p>
 
                             <div className="mt-6">
@@ -159,21 +232,31 @@ export default function ProductPage({ product, related, bannerCoupons }: Props) 
                 <CouponBanners coupons={bannerCoupons} themePreset={storeSettings?.theme_preset} />
             </div>
 
-            {related.length > 0 && (
-                <section className="mt-10">
-                    <h2 className="mb-4 text-lg font-semibold text-zinc-950 dark:text-white">Relacionados</h2>
-                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-                        {related.map((item) => (
+            {topSearchTerms.length > 0 && (
+                <section className="mt-6 rounded-2xl border border-zinc-200 bg-white p-5 shadow-xs dark:border-zinc-800 dark:bg-zinc-900">
+                    <h2 className="text-sm font-semibold text-zinc-950 dark:text-white">
+                        🔍 Buscas populares para continuar explorando
+                    </h2>
+                    <div className="mt-3 flex flex-wrap gap-2">
+                        {topSearchTerms.map((item) => (
                             <Link
                                 key={item.id}
-                                href={`/products/${item.slug}`}
-                                className="rounded-xl border border-zinc-200 bg-white p-4 transition hover:border-zinc-300 dark:border-zinc-800 dark:bg-zinc-900 dark:hover:border-zinc-700"
+                                href={`/?q=${encodeURIComponent(item.term)}`}
+                                className="rounded-full border border-zinc-200 bg-zinc-50 px-3.5 py-1.5 text-xs font-medium text-zinc-800 transition hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-200 dark:hover:bg-zinc-800"
                             >
-                                <p className="text-sm font-semibold text-zinc-900 dark:text-white">{item.name}</p>
-                                <p className="mt-1 text-sm font-medium text-zinc-700 dark:text-zinc-300">
-                                    {formatBRL(item.price)}
-                                </p>
+                                {item.term} <span className="text-zinc-400">({item.hits_count})</span>
                             </Link>
+                        ))}
+                    </div>
+                </section>
+            )}
+
+            {related.length > 0 && (
+                <section className="mt-10">
+                    <h2 className="mb-4 text-lg font-semibold text-zinc-950 dark:text-white">Produtos Relacionados</h2>
+                    <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+                        {related.map((item) => (
+                            <ProductCard key={item.id} product={item} />
                         ))}
                     </div>
                 </section>

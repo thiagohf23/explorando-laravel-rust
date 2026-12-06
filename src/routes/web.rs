@@ -47,6 +47,19 @@ pub fn routes(route: &mut Router) {
         route.patch("/admin/products/{product_id}", admin::products_update);
         route.delete("/admin/products/{product_id}", admin::products_destroy);
 
+        route.get("/admin/categories", admin::categories_index);
+        route.post("/admin/categories", admin::categories_store);
+        route.patch("/admin/categories/{category}", admin::categories_update);
+        route.delete("/admin/categories/{category}", admin::categories_destroy);
+
+        route.get("/admin/badges", admin::badges_index);
+        route.post("/admin/badges", admin::badges_store);
+        route.patch("/admin/badges/{badge}", admin::badges_update);
+        route.delete("/admin/badges/{badge}", admin::badges_destroy);
+
+        route.get("/admin/orders", admin::orders_index);
+        route.patch("/admin/orders/{order}", admin::orders_update);
+
         route.get("/admin/coupons", admin::coupons_index);
         route.post("/admin/coupons", admin::coupons_store);
         route.patch("/admin/coupons/{coupon}", admin::coupons_update);

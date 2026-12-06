@@ -1,17 +1,23 @@
 mod address;
+mod badge;
 mod cart_item;
+mod category;
 mod coupon;
 mod order;
 mod order_item;
 mod product;
+mod search_term;
 mod store_setting;
 mod user;
 
 pub use address::{Address, AddressFactory, AddressPolicy};
+pub use badge::{Badge, BadgeFactory};
 pub use cart_item::{CartItem, CartItemFactory};
+pub use category::{Category, CategoryFactory};
 pub use coupon::{Coupon, CouponFactory, DiscountType};
 pub use order::{Order, OrderFactory, OrderPolicy, OrderStatus, PaymentMethod};
 pub use order_item::{OrderItem, OrderItemFactory};
 pub use product::{Product, ProductFactory};
+pub use search_term::SearchTerm;
 pub use store_setting::StoreSetting;
 pub use user::{User, UserFactory};
