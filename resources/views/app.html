@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="scroll-smooth">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+        <link rel="manifest" href="/manifest.json">
+        <meta id="loja-theme-color" name="theme-color" content="#fafafa">
+        <meta name="mobile-web-app-capable" content="yes">
+        <meta name="apple-mobile-web-app-capable" content="yes">
+        <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+        <meta name="apple-mobile-web-app-title" content="LojaRust">
+        <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+        <link rel="preconnect" href="https://fonts.bunny.net">
+        <link rel="stylesheet" href="https://fonts.bunny.net/css?family=instrument-sans:400,500,600,700|instrument-serif:400,400i">
+        <script>
+            (function () {
+                try {
+                    const stored = localStorage.getItem('theme');
+                    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+                    const useDark = stored === 'dark' || (!stored && prefersDark);
+                    if (useDark) {
+                        document.documentElement.classList.add('dark');
+                    }
+                    const meta = document.getElementById('loja-theme-color');
+                    if (meta) {
+                        meta.setAttribute('content', useDark ? '#09090b' : '#fafafa');
+                    }
+                } catch {}
+            })();
+        </script>
+
+        {{ vite_react_refresh() }}
+        {{ vite("resources/js/app.tsx", "resources/js/pages/" ~ page.component ~ ".tsx") }}
+        {{ inertia_head }}
+    </head>
+    <body class="bg-zinc-50 text-zinc-900 antialiased dark:bg-zinc-950 dark:text-zinc-100">
+        {{ inertia }}
+    </body>
+</html>

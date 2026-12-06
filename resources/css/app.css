@@ -1,0 +1,79 @@
+@import 'tailwindcss';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@source '../js';
+
+@source not '../../src';
+@source not '../../storage';
+@source not '../../target';
+
+@theme {
+    --font-sans:
+        'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+        'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-serif: 'Instrument Serif', ui-serif, Georgia, serif;
+}
+
+@keyframes loja-snowfall {
+    0% {
+        transform: translateY(-10vh) translateX(0px) rotate(0deg);
+        opacity: 0;
+    }
+    12% {
+        opacity: 0.75;
+    }
+    85% {
+        opacity: 0.75;
+    }
+    100% {
+        transform: translateY(105vh) translateX(28px) rotate(180deg);
+        opacity: 0;
+    }
+}
+
+@keyframes loja-cart-pop {
+    0% {
+        transform: scale(1);
+    }
+    35% {
+        transform: scale(1.26) translateY(-2px);
+    }
+    65% {
+        transform: scale(0.92);
+    }
+    100% {
+        transform: scale(1);
+    }
+}
+
+.loja-snowflake {
+    animation-name: loja-snowfall;
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
+    will-change: transform, opacity;
+}
+
+.loja-cart-bounce {
+    animation: loja-cart-pop 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.no-scrollbar {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+    display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .loja-snowflake {
+        animation: none;
+        display: none;
+    }
+
+    .loja-cart-bounce {
+        animation: none;
+    }
+}

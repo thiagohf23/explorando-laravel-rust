@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="pt-BR">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+        <title>Sem conexão — LojaRust</title>
+        <style>
+            :root {
+                color-scheme: light dark;
+                --bg: #fafafa;
+                --card: #ffffff;
+                --border: #e4e4e7;
+                --text: #09090b;
+                --muted: #52525b;
+            }
+            @media (prefers-color-scheme: dark) {
+                :root {
+                    --bg: #09090b;
+                    --card: #18181b;
+                    --border: #27272a;
+                    --text: #fafafa;
+                    --muted: #a1a1aa;
+                }
+            }
+            body {
+                margin: 0;
+                min-height: 100dvh;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                padding: 1.5rem;
+                background: var(--bg);
+                color: var(--text);
+                font-family: system-ui, -apple-system, sans-serif;
+            }
+            .card {
+                max-width: 24rem;
+                width: 100%;
+                border-radius: 1.25rem;
+                border: 1px solid var(--border);
+                background: var(--card);
+                padding: 2rem 1.5rem;
+                text-align: center;
+            }
+            .badge {
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                width: 3rem;
+                height: 3rem;
+                border-radius: 0.9rem;
+                background: #f53003;
+                color: #fff;
+                font-weight: 700;
+                font-size: 1.25rem;
+            }
+            h1 {
+                margin: 1rem 0 0.5rem;
+                font-size: 1.25rem;
+            }
+            p {
+                margin: 0 0 1.5rem;
+                font-size: 0.9rem;
+                line-height: 1.5;
+                color: var(--muted);
+            }
+            button {
+                cursor: pointer;
+                border: 0;
+                border-radius: 0.85rem;
+                background: #f53003;
+                color: #fff;
+                padding: 0.8rem 1.25rem;
+                font-size: 0.9rem;
+                font-weight: 600;
+                width: 100%;
+            }
+        </style>
+    </head>
+    <body>
+        <main class="card">
+            <div class="badge">LR</div>
+            <h1>Você está offline</h1>
+            <p>
+                Verifique sua conexão com a internet para carregar o catálogo atualizado, calcular frete e finalizar seu
+                pedido.
+            </p>
+            <button type="button" onclick="window.location.reload()">Tentar novamente</button>
+        </main>
+    </body>
+</html>
