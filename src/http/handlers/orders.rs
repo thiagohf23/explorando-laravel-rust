@@ -1,3 +1,8 @@
+//! Handlers de pedidos do cliente autenticado (`/orders` e `/orders/{order}`).
+//!
+//! Note como `{order}` na rota já chega resolvido como `order: Order` (Route Model Binding),
+//! e `user.authorize(OrderPolicy::view, &order)` aplica autorização estilo Laravel Policy (`&` apenas lê).
+
 use laravel::auth::Authenticated;
 use laravel::inertia::{self, Page, props};
 use laravel::prelude::*;

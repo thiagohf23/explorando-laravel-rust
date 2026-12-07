@@ -1,3 +1,11 @@
+//! Model `Product` (`app/Models/Product.php` no Laravel Eloquent).
+//!
+//! Principais recursos mostrados aqui:
+//! - `#[model(route_key = "slug")]`: faz `{product}` nas rotas resolver por `slug` em vez de `id`.
+//! - `Option<u64>` / `Option<String>`: representa colunas anuláveis (`NULL`) sem risco de `NullPointerException`.
+//! - `#[belongs_to(...)]`: relacionamento carregado sob demanda com `.with(...)`.
+//! - `#[factory(Product)]`: fábrica tipada usada pelos `tests/*.rs` e seeders.
+
 use laravel::model::{BelongsTo, Faker, IntoCreate, create, factory, model};
 use laravel::numeric::Decimal;
 use laravel::prelude::Str;

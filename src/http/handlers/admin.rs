@@ -1,3 +1,8 @@
+//! Handlers do painel administrativo (`/admin*`), protegidos por `(Authenticate, require_admin)`.
+//!
+//! Cobre painel com telemetria real (mais vendidos e termos buscados), produtos, categorias,
+//! badges editoriais, despacho de pedidos, cupons e personalização sazonal da vitrine.
+
 use laravel::db::{self, col, values};
 use laravel::inertia::{self, Page, props};
 use laravel::model::{create, update};

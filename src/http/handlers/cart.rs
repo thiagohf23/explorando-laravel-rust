@@ -1,3 +1,6 @@
+//! Handlers do carrinho (`/cart*`): funcionam para visitantes anônimos (token na sessão)
+//! e clientes autenticados, fazendo merge automático ao efetuar login (`auth::login`).
+
 use laravel::auth::Auth;
 use laravel::inertia::{self, Page, props};
 use laravel::model::update;

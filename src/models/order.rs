@@ -1,3 +1,8 @@
+//! Model `Order`, Enums tipados e `OrderPolicy` de autorização (`Eloquent + Policy` no Laravel).
+//!
+//! `OrderStatus` e `PaymentMethod` usam `derive(Enum, Serialize, Deserialize)` para garantir em
+//! compilação que status e pagamento aceitem somente valores válidos e virem `snake_case` no JSON/MySQL.
+
 use laravel::auth::policy;
 use laravel::model::{BelongsTo, Faker, HasMany, IntoCreate, create, factory, model};
 use laravel::numeric::Decimal;

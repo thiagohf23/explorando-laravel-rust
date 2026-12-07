@@ -1,3 +1,8 @@
+//! Model `User` autenticável por sessão.
+//!
+//! `#[serde(skip)]` impede que hash de senha e token `remember_token` sejam vazados
+//! acidentalmente quando o `User` for serializado como JSON nas props do Inertia.
+
 use laravel::auth::{Authenticatable, RememberToken};
 use laravel::hash::PasswordHash;
 use laravel::model::{Faker, HasMany, IntoCreate, create, factory, model};

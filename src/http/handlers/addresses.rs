@@ -1,3 +1,5 @@
+//! CRUD de endereços do cliente autenticado (`/addresses*`) com normalização de CEP e `AddressPolicy`.
+
 use laravel::auth::Authenticated;
 use laravel::inertia::{self, Page, props};
 use laravel::model::{create, update};

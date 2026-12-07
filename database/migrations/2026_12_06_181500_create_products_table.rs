@@ -1,3 +1,6 @@
+//! Migration compilada para criação da tabela `products` no MySQL 8.4 (`Schema::create` em PHP).
+//! Embutida no binário via `laravel::db::migrations!` em `src/app.rs`.
+
 use laravel::db::AnyTransaction;
 
 pub async fn migrate(tx: &mut AnyTransaction<'_>) -> laravel::Result<()> {

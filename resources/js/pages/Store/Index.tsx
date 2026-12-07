@@ -19,7 +19,6 @@ import CouponBanners from '@/components/CouponBanners';
 import ProductCard from '@/components/ProductCard';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
 import {
     Command,
@@ -36,12 +35,11 @@ import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTi
 import { Field, FieldLabel } from '@/components/ui/field';
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from '@/components/ui/input-group';
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Separator } from '@/components/ui/separator';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import StoreLayout from '@/layouts/StoreLayout';
 import { triggerFlyToCart } from '@/lib/flyToCart';
-import { formatBRL, tokenBadgeClass } from '@/lib/format';
+import { formatBRL } from '@/lib/format';
 import type { Badge as StoreBadge, Category, Coupon, Product, SearchTerm, SharedPageProps } from '@/types/store';
 
 interface FilterState {
@@ -80,6 +78,11 @@ const SORT_LABELS: Record<string, string> = {
     price_desc: 'Maior preço',
     newest: 'Novidades',
 };
+
+function formatBadgeLabel(badge: StoreBadge): string {
+    const prefix = badge.icon ? `${badge.icon} ` : '';
+    return `${prefix}${badge.name} (${badge.products_count ?? 0})`;
+}
 
 export default function Index({
     products,
@@ -173,6 +176,21 @@ export default function Index({
         filters.badge ||
         (filters.sort && filters.sort !== 'relevance') ||
         filters.in_stock,
+    );
+
+    const selectedCategory = useMemo(
+        () =>
+            categories.find(
+                (category) =>
+                    category.name.toLowerCase() === filters.category.toLowerCase() ||
+                    category.slug.toLowerCase() === filters.category.toLowerCase(),
+            ) ?? null,
+        [categories, filters.category],
+    );
+
+    const selectedBadge = useMemo(
+        () => badges.find((badge) => badge.name.toLowerCase() === filters.badge.toLowerCase()) ?? null,
+        [badges, filters.badge],
     );
 
     const heroThemeClass =
@@ -270,7 +288,13 @@ export default function Index({
                                 ) : (
                                     <SparklesIcon data-icon="inline-start" />
                                 )}
-                                {storeSettings?.hero_badge ?? 'Especial de Natal · Tech 2026'}
+                                <span>{storeSettings?.hero_badge ?? 'Especial de Natal · Tech 2026'}</span>
+                                <span aria-hidden="true" className="opacity-60">
+                                    ·
+                                </span>
+                                <span className="tabular-nums">
+                                    {counts.total} {counts.total === 1 ? 'produto' : 'produtos'}
+                                </span>
                             </Badge>
                         </div>
 
@@ -278,7 +302,7 @@ export default function Index({
                             {storeSettings?.hero_title ?? 'Hardware & Setup de Alta Performance'}
                         </h1>
 
-                        <p className={`max-w-2xl text-sm leading-relaxed ${heroSubtitleClass}`}>
+                        <p className={`max-w-xl text-sm leading-relaxed ${heroSubtitleClass}`}>
                             {storeSettings?.hero_subtitle}{' '}
                             <span className="font-medium">
                                 Frete grátis no PAC acima de {formatBRL(storeSettings?.free_shipping_threshold ?? 299)}.
@@ -325,211 +349,205 @@ export default function Index({
                             </Button>
                         </form>
 
-                        <div className="flex items-center justify-between text-xs">
-                            <Button
+                        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-xs">
+                            <button
                                 type="button"
-                                variant="ghost"
-                                size="xs"
-                                className={
+                                onClick={() => setCommandOpen(true)}
+                                className={`inline-flex items-center gap-1.5 transition hover:underline ${
                                     themePreset === 'black_friday'
                                         ? 'text-zinc-300 hover:text-white'
-                                        : 'text-muted-foreground'
-                                }
-                                onClick={() => setCommandOpen(true)}
+                                        : 'text-muted-foreground hover:text-foreground'
+                                }`}
                             >
-                                <SearchIcon data-icon="inline-start" />
-                                Busca rápida no catálogo (⌘K)
-                            </Button>
+                                <SearchIcon className="size-3.5" />
+                                <span>Busca rápida</span>
+                                <kbd className="rounded border bg-background/80 px-1.5 py-0.5 font-mono text-[10px] text-foreground">
+                                    ⌘K
+                                </kbd>
+                            </button>
+
+                            {topSearchTerms.length > 0 && (
+                                <div
+                                    className={`flex flex-wrap items-center gap-1.5 ${
+                                        themePreset === 'black_friday' ? 'text-zinc-400' : 'text-muted-foreground'
+                                    }`}
+                                >
+                                    <span>Em alta:</span>
+                                    {topSearchTerms.slice(0, 3).map((item, idx) => (
+                                        <span key={item.id} className="inline-flex items-center gap-1.5">
+                                            {idx > 0 && <span aria-hidden="true">·</span>}
+                                            <button
+                                                type="button"
+                                                onClick={() => {
+                                                    setSearch(item.term);
+                                                    applyFilters({ q: item.term });
+                                                }}
+                                                className={`underline-offset-4 transition hover:underline ${
+                                                    themePreset === 'black_friday'
+                                                        ? 'hover:text-white'
+                                                        : 'hover:text-foreground'
+                                                }`}
+                                            >
+                                                {item.term}
+                                            </button>
+                                        </span>
+                                    ))}
+                                </div>
+                            )}
                         </div>
                     </div>
-                </div>
-
-                <div className="mt-5 flex flex-wrap items-center gap-2">
-                    <ToggleGroup
-                        type="single"
-                        variant="outline"
-                        spacing={2}
-                        value={filters.electronic || 'all'}
-                        onValueChange={(value) => {
-                            if (!value) return;
-                            applyFilters({ electronic: value === 'all' ? '' : value });
-                        }}
-                        aria-label="Filtrar por tipo de produto"
-                    >
-                        <ToggleGroupItem
-                            value="all"
-                            className="bg-background/90 data-[state=on]:border-brand data-[state=on]:bg-brand data-[state=on]:text-brand-foreground"
-                        >
-                            Todos ({counts.total})
-                        </ToggleGroupItem>
-                        <ToggleGroupItem
-                            value="electronic"
-                            className="bg-background/90 data-[state=on]:border-brand data-[state=on]:bg-brand data-[state=on]:text-brand-foreground"
-                        >
-                            <CpuIcon data-icon="inline-start" />
-                            Eletrônicos ({counts.electronic})
-                        </ToggleGroupItem>
-                        <ToggleGroupItem
-                            value="non_electronic"
-                            className="bg-background/90 data-[state=on]:border-brand data-[state=on]:bg-brand data-[state=on]:text-brand-foreground"
-                        >
-                            <ArmchairIcon data-icon="inline-start" />
-                            Não eletrônicos ({counts.non_electronic})
-                        </ToggleGroupItem>
-                    </ToggleGroup>
-                </div>
-
-                <div className="no-scrollbar -mx-1 mt-4 flex flex-nowrap gap-2 overflow-x-auto px-1 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
-                    <Button
-                        type="button"
-                        size="sm"
-                        variant={!filters.category ? 'default' : 'outline'}
-                        onClick={() => applyFilters({ category: '' })}
-                        className="shrink-0 rounded-full"
-                    >
-                        Todas as categorias
-                    </Button>
-                    {categories.map((category) => {
-                        const isSelected =
-                            filters.category.toLowerCase() === category.name.toLowerCase() ||
-                            filters.category.toLowerCase() === category.slug.toLowerCase();
-                        return (
-                            <Button
-                                key={`${category.id}-${category.slug}`}
-                                type="button"
-                                size="sm"
-                                variant={isSelected ? 'default' : 'outline'}
-                                onClick={() => applyFilters({ category: category.name })}
-                                className="shrink-0 rounded-full"
-                            >
-                                <span>{category.icon}</span>
-                                <span>{category.name}</span>
-                                {typeof category.active_products_count === 'number' && (
-                                    <span className="opacity-75">({category.active_products_count})</span>
-                                )}
-                                {category.badge_label && (
-                                    <Badge className={`hidden sm:inline-flex ${tokenBadgeClass(category.color_token)}`}>
-                                        {category.badge_label}
-                                    </Badge>
-                                )}
-                            </Button>
-                        );
-                    })}
                 </div>
             </section>
 
             <CouponBanners coupons={bannerCoupons} appliedCode={appliedCouponCode} themePreset={themePreset} />
 
-            <Card className="mb-8 shadow-xs" size="sm">
-                <CardContent className="flex flex-col gap-3">
-                    <div className="flex flex-col justify-between gap-3 md:flex-row md:items-center">
-                        <div className="flex flex-wrap items-center gap-2">
-                            <span className="inline-flex items-center gap-1.5 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-                                <SearchIcon className="size-3.5" />
-                                Mais buscados:
-                            </span>
-                            {topSearchTerms.length === 0 ? (
-                                <span className="text-xs text-muted-foreground">
-                                    Faça uma busca acima para destacar termos populares
-                                </span>
-                            ) : (
-                                topSearchTerms.map((item) => (
-                                    <Button
-                                        key={item.id}
-                                        type="button"
-                                        size="xs"
-                                        variant="outline"
-                                        className="rounded-full"
-                                        onClick={() => {
-                                            setSearch(item.term);
-                                            applyFilters({ q: item.term });
-                                        }}
-                                    >
-                                        <span>{item.term}</span>
-                                        <span className="text-muted-foreground">({item.hits_count})</span>
-                                    </Button>
-                                ))
-                            )}
-                        </div>
+            <div className="mb-8 flex flex-col gap-3">
+                {categories.length > 0 && (
+                    <nav
+                        aria-label="Categorias do catálogo"
+                        className="no-scrollbar flex items-center gap-1.5 overflow-x-auto pb-1"
+                    >
+                        <Button
+                            type="button"
+                            size="sm"
+                            variant={!filters.category ? 'default' : 'ghost'}
+                            onClick={() => applyFilters({ category: '' })}
+                            className="shrink-0 rounded-full"
+                        >
+                            Todas
+                        </Button>
+                        {categories.map((category) => {
+                            const isSelected =
+                                filters.category.toLowerCase() === category.name.toLowerCase() ||
+                                filters.category.toLowerCase() === category.slug.toLowerCase();
+                            return (
+                                <Button
+                                    key={`${category.id}-${category.slug}`}
+                                    type="button"
+                                    size="sm"
+                                    variant={isSelected ? 'default' : 'ghost'}
+                                    onClick={() => applyFilters({ category: isSelected ? '' : category.name })}
+                                    className={
+                                        isSelected
+                                            ? 'shrink-0 rounded-full'
+                                            : 'shrink-0 rounded-full text-muted-foreground hover:text-foreground'
+                                    }
+                                >
+                                    <span>{category.icon}</span>
+                                    <span>{category.name}</span>
+                                </Button>
+                            );
+                        })}
+                    </nav>
+                )}
 
-                        <div className="flex flex-wrap items-center gap-3">
-                            <Field orientation="horizontal" className="w-auto">
-                                <Checkbox
-                                    id="filter-in-stock"
-                                    checked={filters.in_stock}
-                                    onCheckedChange={(checked) => applyFilters({ in_stock: Boolean(checked) })}
-                                />
-                                <FieldLabel htmlFor="filter-in-stock" className="text-xs font-medium">
-                                    Em estoque ({counts.in_stock})
-                                </FieldLabel>
-                            </Field>
-
-                            <Select
-                                value={filters.sort || 'relevance'}
-                                onValueChange={(value) => applyFilters({ sort: value })}
+                <div className="flex flex-wrap items-center justify-between gap-3 border-y py-3">
+                    <div className="flex flex-wrap items-center gap-3">
+                        <ToggleGroup
+                            type="single"
+                            variant="outline"
+                            size="sm"
+                            spacing={0}
+                            value={filters.electronic || 'all'}
+                            onValueChange={(value) => {
+                                if (!value) return;
+                                applyFilters({ electronic: value === 'all' ? '' : value });
+                            }}
+                            aria-label="Filtrar por tipo de produto"
+                            className="bg-background"
+                        >
+                            <ToggleGroupItem
+                                value="all"
+                                className="data-[state=on]:bg-primary data-[state=on]:text-primary-foreground"
                             >
-                                <SelectTrigger className="w-48" size="sm" aria-label="Ordenar catálogo">
-                                    <SlidersHorizontalIcon className="size-3.5 text-muted-foreground" />
-                                    <SelectValue placeholder="Ordenar catálogo">
-                                        {SORT_LABELS[filters.sort || 'relevance']}
+                                Todos
+                            </ToggleGroupItem>
+                            <ToggleGroupItem
+                                value="electronic"
+                                className="data-[state=on]:bg-primary data-[state=on]:text-primary-foreground"
+                            >
+                                <CpuIcon data-icon="inline-start" />
+                                Eletrônicos
+                            </ToggleGroupItem>
+                            <ToggleGroupItem
+                                value="non_electronic"
+                                className="data-[state=on]:bg-primary data-[state=on]:text-primary-foreground"
+                            >
+                                <ArmchairIcon data-icon="inline-start" />
+                                Não eletrônicos
+                            </ToggleGroupItem>
+                        </ToggleGroup>
+
+                        {badges.length > 0 && (
+                            <Select
+                                value={selectedBadge ? selectedBadge.name : 'all'}
+                                onValueChange={(value) => applyFilters({ badge: value === 'all' ? '' : value })}
+                            >
+                                <SelectTrigger className="w-52 bg-background" size="sm" aria-label="Filtrar por selo">
+                                    <TagIcon className="size-3.5 text-muted-foreground" />
+                                    <SelectValue placeholder={`Selo: Todos (${counts.total})`}>
+                                        {selectedBadge
+                                            ? formatBadgeLabel(selectedBadge)
+                                            : `Selo: Todos (${counts.total})`}
                                     </SelectValue>
                                 </SelectTrigger>
                                 <SelectContent>
                                     <SelectGroup>
-                                        <SelectItem value="relevance">Ordenar: Relevância</SelectItem>
-                                        <SelectItem value="best_sellers">Mais vendidos</SelectItem>
-                                        <SelectItem value="most_searched">Mais buscados</SelectItem>
-                                        <SelectItem value="price_asc">Menor preço</SelectItem>
-                                        <SelectItem value="price_desc">Maior preço</SelectItem>
-                                        <SelectItem value="newest">Novidades</SelectItem>
+                                        <SelectItem value="all">Todos os selos ({counts.total})</SelectItem>
+                                        {badges.map((badge) => (
+                                            <SelectItem key={badge.id} value={badge.name}>
+                                                {formatBadgeLabel(badge)}
+                                            </SelectItem>
+                                        ))}
                                     </SelectGroup>
                                 </SelectContent>
                             </Select>
-                        </div>
+                        )}
+
+                        <Field orientation="horizontal" className="w-auto">
+                            <Checkbox
+                                id="filter-in-stock"
+                                checked={filters.in_stock}
+                                onCheckedChange={(checked) => applyFilters({ in_stock: Boolean(checked) })}
+                            />
+                            <FieldLabel htmlFor="filter-in-stock" className="text-xs font-medium">
+                                Em estoque ({counts.in_stock})
+                            </FieldLabel>
+                        </Field>
                     </div>
 
-                    {badges.length > 0 && (
-                        <>
-                            <Separator />
-                            <div className="flex flex-wrap items-center gap-2">
-                                <span className="inline-flex items-center gap-1.5 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-                                    <TagIcon className="size-3.5" />
-                                    Badges:
-                                </span>
-                                <Button
-                                    type="button"
-                                    size="xs"
-                                    variant={!filters.badge ? 'default' : 'secondary'}
-                                    className="rounded-full"
-                                    onClick={() => applyFilters({ badge: '' })}
-                                >
-                                    Todos
-                                </Button>
-                                {badges.map((badge) => {
-                                    const selected = filters.badge.toLowerCase() === badge.name.toLowerCase();
-                                    return (
-                                        <button
-                                            key={badge.id}
-                                            type="button"
-                                            onClick={() => applyFilters({ badge: selected ? '' : badge.name })}
-                                            className="cursor-pointer rounded-full focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-                                        >
-                                            <Badge
-                                                className={`${tokenBadgeClass(badge.color_token)} ${
-                                                    selected ? 'ring-2 ring-foreground' : 'opacity-85 hover:opacity-100'
-                                                }`}
-                                            >
-                                                {badge.icon && <span>{badge.icon}</span>}
-                                                <span>{badge.name}</span>
-                                            </Badge>
-                                        </button>
-                                    );
-                                })}
-                            </div>
-                        </>
-                    )}
-                </CardContent>
-            </Card>
+                    <div className="flex flex-wrap items-center gap-2">
+                        {hasActiveFilter && (
+                            <Button type="button" variant="ghost" size="sm" onClick={resetAllFilters}>
+                                <XIcon data-icon="inline-start" />
+                                Limpar filtros
+                            </Button>
+                        )}
+
+                        <Select
+                            value={filters.sort || 'relevance'}
+                            onValueChange={(value) => applyFilters({ sort: value })}
+                        >
+                            <SelectTrigger className="w-44 bg-background" size="sm" aria-label="Ordenar catálogo">
+                                <SlidersHorizontalIcon className="size-3.5 text-muted-foreground" />
+                                <SelectValue placeholder="Ordenar catálogo">
+                                    {SORT_LABELS[filters.sort || 'relevance']}
+                                </SelectValue>
+                            </SelectTrigger>
+                            <SelectContent>
+                                <SelectGroup>
+                                    <SelectItem value="relevance">Ordenar: Relevância</SelectItem>
+                                    <SelectItem value="best_sellers">Mais vendidos</SelectItem>
+                                    <SelectItem value="most_searched">Mais buscados</SelectItem>
+                                    <SelectItem value="price_asc">Menor preço</SelectItem>
+                                    <SelectItem value="price_desc">Maior preço</SelectItem>
+                                    <SelectItem value="newest">Novidades</SelectItem>
+                                </SelectGroup>
+                            </SelectContent>
+                        </Select>
+                    </div>
+                </div>
+            </div>
 
             {!hasActiveFilter && bestSellers.length > 0 && (
                 <section className="mb-10">
@@ -574,11 +592,20 @@ export default function Index({
             >
                 <div className="flex flex-wrap items-center justify-between gap-3">
                     <div className="flex flex-wrap items-center gap-3">
-                        <h2 className="text-lg font-semibold text-foreground">
-                            {hasActiveFilter
-                                ? `Resultados (${products.length})`
-                                : `Catálogo Completo (${products.length})`}
-                        </h2>
+                        <div>
+                            <h2 className="text-lg font-semibold text-foreground">
+                                {hasActiveFilter
+                                    ? `Resultados (${products.length})`
+                                    : `Catálogo Completo (${products.length})`}
+                            </h2>
+                            {selectedCategory && (selectedCategory.badge_label || selectedCategory.description) && (
+                                <p className="text-xs text-muted-foreground">
+                                    {selectedCategory.name}
+                                    {selectedCategory.badge_label ? ` · ${selectedCategory.badge_label}` : ''}
+                                    {selectedCategory.description ? ` — ${selectedCategory.description}` : ''}
+                                </p>
+                            )}
+                        </div>
                         {!hasActiveFilter && bestSellers.length > 0 && (
                             <TabsList>
                                 <TabsTrigger value="all">Todos ({products.length})</TabsTrigger>

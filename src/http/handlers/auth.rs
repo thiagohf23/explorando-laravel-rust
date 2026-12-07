@@ -1,3 +1,10 @@
+//! Handlers de autenticação por sessão (`AuthController` + `FormRequest` do Laravel PHP).
+//!
+//! Destaques para quem vem do PHP/TypeScript:
+//! - `#[laravel::input]` cria um FormRequest tipado validado antes do handler executar.
+//! - `Valid<LoginInput>` funciona como injeção de dependência de um `FormRequest`.
+//! - `&form.email` passa uma referência de leitura (borrowing) sem duplicar a string em memória.
+
 use laravel::auth::Auth;
 use laravel::hash::Password;
 use laravel::inertia::{self, Inertia, Page, props};

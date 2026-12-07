@@ -1,3 +1,11 @@
+//! Action de domínio responsável por fechar o pedido com atomicidade no MySQL 8.4.
+//!
+//! No Laravel PHP seria equivalente a `DB::transaction(fn () => ...)` combinada com `lockForUpdate()`.
+//! Pontos importantes de Rust aqui:
+//! - `Decimal` garante cálculos exatos de moeda (`5%` Pix, cupom e frete) sem erros de `float`.
+//! - `async move |_| { ... }` transfere posse (`move`) das variáveis locais para dentro da transação.
+//! - `.lock_for_update()` trava a linha no MySQL até o commit/rollback, impedindo venda duplicada do último item.
+
 use std::collections::BTreeMap;
 
 use laravel::db::{self, col};

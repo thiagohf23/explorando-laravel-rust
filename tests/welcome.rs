@@ -61,3 +61,21 @@ async fn catalog_filters_by_search_and_category(app: Application) -> laravel::Re
 
     Ok(())
 }
+
+#[laravel::test]
+async fn lifecycle_page_renders_live_telemetry(app: Application) -> laravel::Result<()> {
+    create!(Product::factory() {
+        name: "Hub USB-C Pro",
+        slug: "hub-usbc-pro",
+    })
+    .await?;
+
+    app.get("/ciclo-de-vida")
+        .await
+        .assert_ok()
+        .assert_inertia()
+        .component("Store/Lifecycle")
+        .equals("telemetry.activeProducts", 1);
+
+    Ok(())
+}

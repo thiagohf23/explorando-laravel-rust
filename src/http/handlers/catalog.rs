@@ -1,3 +1,10 @@
+//! Handlers públicos da vitrine (`/`, `/products/{product}`).
+//!
+//! Equivale ao `CatalogController` no Laravel PHP:
+//! - `#[laravel::query]` extrai e tipa query strings como `?q=...&electronic=electronic`.
+//! - `#[laravel::auth::page(home)]` marca esta rota como destino padrão após login/logout.
+//! - `inertia::render("Store/Index", props! { ... })` envia JSON para `Store/Index.tsx`.
+
 use laravel::inertia::{self, Page, props};
 use laravel::prelude::*;
 
@@ -26,7 +33,7 @@ pub async fn index(session: Session, Query(filters): Query<CatalogFilters>) -> l
     let ctx = CatalogContext::load().await?;
     let all_enriched = ctx.enrich(&all_active);
     let categories = actions::catalog::build_category_summaries(&ctx.categories, &all_enriched);
-    let active_badges: Vec<_> = ctx.badges.iter().filter(|b| b.is_active).cloned().collect();
+    let active_badges = actions::catalog::build_badge_summaries(&ctx.badges, &all_enriched);
 
     let counts = CatalogCounts {
         total: all_enriched.len(),
@@ -57,6 +64,12 @@ pub async fn index(session: Session, Query(filters): Query<CatalogFilters>) -> l
         .to_string();
     let in_stock_only = matches!(filters.in_stock.as_deref(), Some("1") | Some("true"));
 
+    let matched_badge_id = if badge.is_empty() {
+        None
+    } else {
+        ctx.badges_by_name.get(&badge.to_ascii_lowercase()).map(|b| b.id)
+    };
+
     let search_lower = search.to_ascii_lowercase();
     let mut products: Vec<EnrichedProduct> = all_enriched
         .iter()
@@ -83,19 +96,8 @@ pub async fn index(session: Session, Query(filters): Query<CatalogFilters>) -> l
                 _ => {}
             }
 
-            if !badge.is_empty() {
-                let matches_badge = item
-                    .product
-                    .badge
-                    .as_deref()
-                    .is_some_and(|b| b.eq_ignore_ascii_case(&badge))
-                    || item
-                        .category_badge
-                        .as_deref()
-                        .is_some_and(|b| b.eq_ignore_ascii_case(&badge));
-                if !matches_badge {
-                    return false;
-                }
+            if !badge.is_empty() && !actions::catalog::product_matches_badge(item, matched_badge_id, &badge) {
+                return false;
             }
 
             !(in_stock_only && item.product.stock <= 0)

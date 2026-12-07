@@ -1,5 +1,6 @@
 import { Link, router, usePage } from '@inertiajs/react';
 import {
+    BookOpenIcon,
     DownloadIcon,
     FlameIcon,
     LogInIcon,
@@ -131,6 +132,12 @@ export default function StoreLayout({ children }: { children: ReactNode }) {
                                 <Button variant="ghost" size="sm" asChild>
                                     <Link href="/">Vitrine</Link>
                                 </Button>
+                                <Button variant="ghost" size="sm" asChild>
+                                    <Link href="/ciclo-de-vida">
+                                        <BookOpenIcon data-icon="inline-start" />
+                                        Ciclo & Rust
+                                    </Link>
+                                </Button>
                                 {auth?.user && (
                                     <>
                                         <Button variant="ghost" size="sm" asChild>
@@ -255,6 +262,10 @@ export default function StoreLayout({ children }: { children: ReactNode }) {
                         <div className="flex items-center gap-4">
                             <Link href="/" className="hover:text-foreground">
                                 Vitrine
+                            </Link>
+                            <Separator orientation="vertical" className="h-3" />
+                            <Link href="/ciclo-de-vida" className="hover:text-foreground">
+                                Ciclo de Vida (Rust + Laravel)
                             </Link>
                             <Separator orientation="vertical" className="h-3" />
                             <Link href="/cart" className="hover:text-foreground">

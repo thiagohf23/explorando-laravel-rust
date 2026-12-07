@@ -1,5 +1,6 @@
 import { Link, router } from '@inertiajs/react';
 import {
+    BookOpenIcon,
     ChevronRightIcon,
     DownloadIcon,
     LogInIcon,
@@ -284,6 +285,16 @@ export default function MobileBottomBar({ currentUrl, cartCount, user, isDark, o
                         )}
 
                         <Separator />
+
+                        <Button variant="outline" size="lg" className="h-12 justify-between" asChild>
+                            <Link href="/ciclo-de-vida" onClick={() => setAccountOpen(false)}>
+                                <span className="inline-flex items-center gap-2">
+                                    <BookOpenIcon />
+                                    Ciclo de Vida (Rust + Laravel)
+                                </span>
+                                <ChevronRightIcon className="text-muted-foreground" />
+                            </Link>
+                        </Button>
 
                         <Field orientation="horizontal" className="justify-between rounded-xl border px-3.5 py-3">
                             <FieldLabel htmlFor="mobile-theme-switch" className="font-medium">

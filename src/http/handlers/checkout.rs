@@ -1,3 +1,10 @@
+//! Handlers da etapa final de checkout (`/checkout`).
+//!
+//! Observe o uso de extratores declarativos nos parâmetros das funções:
+//! - `Authenticated<User>`: só permite entrar se houver usuário autenticado (ou redireciona para `/login`).
+//! - `Query<CheckoutQuery>`: lê `?address_id=&shipping_method=&payment_method=` para recálculo dinâmico.
+//! - `#[laravel::input]`: valida os dados enviados via `POST /checkout` antes de executar a transação.
+
 use laravel::auth::Authenticated;
 use laravel::inertia::{self, Page, props};
 use laravel::numeric::Decimal;

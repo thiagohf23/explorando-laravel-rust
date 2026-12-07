@@ -1,3 +1,8 @@
+//! Action e contexto em memória para enriquecer produtos da vitrine.
+//!
+//! `CatalogContext::load()` evita consultas N+1 carregando categorias, badges e vendas
+//! agregadas por `OrderItem` em mapas indexados por ID/nome antes de montar `EnrichedProduct`.
+
 use std::collections::{BTreeSet, HashMap, HashSet};
 
 use laravel::db;
@@ -37,6 +42,17 @@ pub struct CategorySummary {
     pub is_electronic: bool,
     pub sort_order: i32,
     pub active_products_count: i64,
+}
+
+#[derive(Clone, Debug, Serialize)]
+pub struct BadgeSummary {
+    pub id: u64,
+    pub name: String,
+    pub slug: String,
+    pub color_token: String,
+    pub icon: Option<String>,
+    pub is_active: bool,
+    pub products_count: usize,
 }
 
 #[derive(Clone, Debug, Serialize)]
@@ -292,6 +308,42 @@ pub fn build_category_summaries(categories: &[Category], enriched_active: &[Enri
     }
 
     summaries
+}
+
+pub fn product_matches_badge(item: &EnrichedProduct, badge_id: Option<u64>, badge_name: &str) -> bool {
+    badge_id.is_some_and(|id| item.product.badge_id == Some(id))
+        || item
+            .product
+            .badge
+            .as_deref()
+            .is_some_and(|name| name.eq_ignore_ascii_case(badge_name))
+        || item
+            .category_badge
+            .as_deref()
+            .is_some_and(|name| name.eq_ignore_ascii_case(badge_name))
+}
+
+pub fn build_badge_summaries(badges: &[Badge], enriched_active: &[EnrichedProduct]) -> Vec<BadgeSummary> {
+    badges
+        .iter()
+        .filter(|b| b.is_active)
+        .map(|badge| {
+            let products_count = enriched_active
+                .iter()
+                .filter(|item| product_matches_badge(item, Some(badge.id), &badge.name))
+                .count();
+
+            BadgeSummary {
+                id: badge.id,
+                name: badge.name.clone(),
+                slug: badge.slug.clone(),
+                color_token: badge.color_token.clone(),
+                icon: badge.icon.clone(),
+                is_active: badge.is_active,
+                products_count,
+            }
+        })
+        .collect()
 }
 
 pub fn related_products(

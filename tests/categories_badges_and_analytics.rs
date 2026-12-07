@@ -249,8 +249,17 @@ async fn catalog_filters_electronic_tracks_searches_best_sellers_and_related(app
     })
     .await?;
 
+    let pro_badge = create!(Badge::factory() {
+        name: "Pro Edition",
+        slug: "pro-edition",
+        is_active: true,
+    })
+    .await?;
+
     let keyboard = create!(Product::factory() {
         category_id: Some(electronics.id),
+        badge_id: Some(pro_badge.id),
+        badge: Some("Pro Edition".to_string()),
         name: "Teclado Alpha",
         slug: "teclado-alpha",
         category: "Teclados",
@@ -259,6 +268,7 @@ async fn catalog_filters_electronic_tracks_searches_best_sellers_and_related(app
     .await?;
 
     let _mouse = create!(Product::factory() {
+        badge: Some("Pro Edition".to_string()),
         name: "Mouse Beta",
         slug: "mouse-beta",
         category: "Mouses",
@@ -340,6 +350,16 @@ async fn catalog_filters_electronic_tracks_searches_best_sellers_and_related(app
         .assert_inertia()
         .has_count("products", 0)
         .satisfies("suggestions", |s: Vec<serde_json::Value>| !s.is_empty());
+
+    app.get("/?badge=Pro+Edition")
+        .await
+        .assert_ok()
+        .assert_inertia()
+        .component("Store/Index")
+        .has_count("products", 2)
+        .equals("counts.total", 3)
+        .equals("badges.0.name", "Pro Edition")
+        .equals("badges.0.products_count", 2);
 
     // Deskmat is the only item in "Mesas", yet fallback still populates related products.
     app.get(format!("/products/{}", deskmat.slug))
