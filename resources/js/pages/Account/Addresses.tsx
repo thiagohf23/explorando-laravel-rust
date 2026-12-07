@@ -1,8 +1,13 @@
 import { Head, router } from '@inertiajs/react';
+import { CheckCircle2Icon, MapPinIcon, Trash2Icon } from 'lucide-react';
 
-import AddressForm from '../../components/AddressForm';
-import StoreLayout from '../../layouts/StoreLayout';
-import type { Address } from '../../types/store';
+import AddressForm from '@/components/AddressForm';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
+import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty';
+import StoreLayout from '@/layouts/StoreLayout';
+import type { Address } from '@/types/store';
 
 interface Props {
     addresses: Address[];
@@ -22,72 +27,92 @@ export default function Addresses({ addresses }: Props) {
             <Head title="Meus Endereços — LojaRust" />
 
             <div className="mb-6">
-                <h1 className="text-2xl font-semibold tracking-tight text-zinc-950 dark:text-white">Meus Endereços</h1>
-                <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
+                <h1 className="text-2xl font-semibold tracking-tight text-foreground">Meus Endereços</h1>
+                <p className="mt-1 text-sm text-muted-foreground">
                     Gerencie seus endereços de entrega para cálculo automático de frete e checkout rápido.
                 </p>
             </div>
 
             <div className="grid grid-cols-1 gap-8 lg:grid-cols-5">
-                <section className="rounded-2xl border border-zinc-200 bg-white p-6 shadow-xs lg:col-span-3 dark:border-zinc-800 dark:bg-zinc-900">
-                    <h2 className="mb-4 text-base font-semibold text-zinc-950 dark:text-white">
-                        Adicionar novo endereço
-                    </h2>
-                    <AddressForm />
-                </section>
+                <Card className="lg:col-span-3">
+                    <CardHeader>
+                        <CardTitle>Adicionar novo endereço</CardTitle>
+                        <CardDescription>Preencha o CEP e os dados de recebimento.</CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                        <AddressForm />
+                    </CardContent>
+                </Card>
 
-                <section className="space-y-4 lg:col-span-2">
-                    <h2 className="text-base font-semibold text-zinc-950 dark:text-white">Endereços salvos</h2>
+                <section className="flex flex-col gap-4 lg:col-span-2">
+                    <h2 className="text-base font-semibold text-foreground">Endereços salvos</h2>
 
                     {addresses.length === 0 ? (
-                        <div className="rounded-2xl border border-dashed border-zinc-300 bg-white p-6 text-sm text-zinc-500 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-400">
-                            Você ainda não cadastrou nenhum endereço.
-                        </div>
+                        <Empty className="border bg-card">
+                            <EmptyHeader>
+                                <EmptyMedia variant="icon">
+                                    <MapPinIcon />
+                                </EmptyMedia>
+                                <EmptyTitle>Nenhum endereço salvo</EmptyTitle>
+                                <EmptyDescription>
+                                    Cadastre um endereço ao lado para agilizar seu próximo pedido.
+                                </EmptyDescription>
+                            </EmptyHeader>
+                        </Empty>
                     ) : (
                         addresses.map((address) => (
-                            <div
-                                key={address.id}
-                                className="rounded-2xl border border-zinc-200 bg-white p-5 shadow-xs dark:border-zinc-800 dark:bg-zinc-900"
-                            >
-                                <div className="flex items-center justify-between gap-2">
-                                    <span className="font-semibold text-zinc-950 dark:text-white">{address.label}</span>
-                                    {address.is_default && (
-                                        <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-medium text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">
-                                            Padrão
-                                        </span>
-                                    )}
-                                </div>
+                            <Card key={address.id} size="sm">
+                                <CardHeader>
+                                    <div className="flex items-center justify-between gap-2">
+                                        <CardTitle className="flex items-center gap-1.5">
+                                            <MapPinIcon className="size-4 text-muted-foreground" />
+                                            {address.label}
+                                        </CardTitle>
+                                        {address.is_default && (
+                                            <Badge className="bg-success text-success-foreground">
+                                                <CheckCircle2Icon data-icon="inline-start" />
+                                                Padrão
+                                            </Badge>
+                                        )}
+                                    </div>
+                                    <CardDescription>{address.recipient_name}</CardDescription>
+                                </CardHeader>
 
-                                <p className="mt-2 text-sm text-zinc-700 dark:text-zinc-300">
-                                    {address.recipient_name}
-                                </p>
-                                <p className="text-sm text-zinc-600 dark:text-zinc-400">
-                                    {address.street}, {address.number}
-                                    {address.complement ? ` — ${address.complement}` : ''}
-                                </p>
-                                <p className="text-xs text-zinc-500 dark:text-zinc-400">
-                                    {address.neighborhood} · {address.city}/{address.state} · CEP {address.cep}
-                                </p>
+                                <CardContent className="flex flex-col gap-1 text-sm">
+                                    <p className="text-foreground">
+                                        {address.street}, {address.number}
+                                        {address.complement ? ` — ${address.complement}` : ''}
+                                    </p>
+                                    <p className="text-xs text-muted-foreground">
+                                        {address.neighborhood} · {address.city}/{address.state} · CEP {address.cep}
+                                    </p>
+                                </CardContent>
 
-                                <div className="mt-4 flex gap-3 text-xs font-medium">
-                                    {!address.is_default && (
-                                        <button
+                                <CardFooter className="justify-between gap-2">
+                                    {!address.is_default ? (
+                                        <Button
                                             type="button"
+                                            variant="outline"
+                                            size="xs"
                                             onClick={() => makeDefault(address.id)}
-                                            className="cursor-pointer text-zinc-900 underline hover:text-[#F53003] dark:text-zinc-100"
                                         >
                                             Definir como padrão
-                                        </button>
+                                        </Button>
+                                    ) : (
+                                        <span className="text-xs text-muted-foreground">Endereço principal</span>
                                     )}
-                                    <button
+                                    <Button
                                         type="button"
+                                        variant="ghost"
+                                        size="xs"
+                                        className="text-destructive hover:text-destructive"
                                         onClick={() => removeAddress(address.id)}
-                                        className="cursor-pointer text-red-600 hover:underline dark:text-red-400"
                                     >
+                                        <Trash2Icon data-icon="inline-start" />
                                         Excluir
-                                    </button>
-                                </div>
-                            </div>
+                                    </Button>
+                                </CardFooter>
+                            </Card>
                         ))
                     )}
                 </section>

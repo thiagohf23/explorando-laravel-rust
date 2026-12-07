@@ -1,13 +1,22 @@
 import { Head, router, useForm } from '@inertiajs/react';
+import { PencilIcon, PlusIcon, Trash2Icon } from 'lucide-react';
 import { useState } from 'react';
 
-import AdminNav from '../../components/AdminNav';
-import StoreLayout from '../../layouts/StoreLayout';
-import { COLOR_TOKEN_OPTIONS, tokenBadgeClass } from '../../lib/format';
-import type { Badge } from '../../types/store';
+import AdminNav from '@/components/AdminNav';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field';
+import { Input } from '@/components/ui/input';
+import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Spinner } from '@/components/ui/spinner';
+import { Switch } from '@/components/ui/switch';
+import StoreLayout from '@/layouts/StoreLayout';
+import { COLOR_TOKEN_OPTIONS, tokenBadgeClass } from '@/lib/format';
+import type { Badge as StoreBadge } from '@/types/store';
 
 interface Props {
-    badges: Badge[];
+    badges: StoreBadge[];
 }
 
 export default function AdminBadges({ badges }: Props) {
@@ -37,7 +46,7 @@ export default function AdminBadges({ badges }: Props) {
         });
     }
 
-    function startEdit(badge: Badge) {
+    function startEdit(badge: StoreBadge) {
         setEditingId(badge.id);
         editForm.setData({
             name: badge.name,
@@ -60,18 +69,13 @@ export default function AdminBadges({ badges }: Props) {
         router.delete(`/admin/badges/${badgeId}`, { preserveScroll: true });
     }
 
-    const inputClass =
-        'w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 focus:border-zinc-900 focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100';
-
     return (
         <StoreLayout>
             <Head title="Badges Admin — LojaRust" />
 
             <div className="mb-4">
-                <h1 className="text-2xl font-semibold tracking-tight text-zinc-950 dark:text-white">
-                    Catálogo de Badges Editoriais
-                </h1>
-                <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
+                <h1 className="text-2xl font-semibold tracking-tight text-foreground">Catálogo de Badges Editoriais</h1>
+                <p className="mt-1 text-sm text-muted-foreground">
                     Crie selos padronizados com cor e ícone para aplicar nos produtos (separados das métricas
                     automáticas de vendas e frete).
                 </p>
@@ -79,192 +83,224 @@ export default function AdminBadges({ badges }: Props) {
 
             <AdminNav />
 
-            <section className="mb-8 rounded-2xl border border-zinc-200 bg-white p-6 shadow-xs dark:border-zinc-800 dark:bg-zinc-900">
-                <h2 className="mb-4 text-base font-semibold text-zinc-950 dark:text-white">Nova Badge</h2>
+            <Card className="mb-8 shadow-xs">
+                <CardHeader>
+                    <CardTitle className="text-base">Nova Badge</CardTitle>
+                    <CardDescription>Visualize em tempo real o selo antes de publicar nos produtos.</CardDescription>
+                </CardHeader>
 
-                <form onSubmit={submitCreate} className="grid grid-cols-1 gap-4 sm:grid-cols-6">
-                    <div className="sm:col-span-2">
-                        <label className="mb-1 block text-xs font-medium text-zinc-700 dark:text-zinc-300">Nome</label>
-                        <input
-                            type="text"
-                            value={createForm.data.name}
-                            onChange={(e) => createForm.setData('name', e.target.value)}
-                            placeholder="Edição Limitada"
-                            className={inputClass}
-                        />
-                        {createForm.errors.name && (
-                            <p className="mt-1 text-xs text-red-600 dark:text-red-400">{createForm.errors.name}</p>
-                        )}
-                    </div>
-
-                    <div className="sm:col-span-1">
-                        <label className="mb-1 block text-xs font-medium text-zinc-700 dark:text-zinc-300">Ícone</label>
-                        <input
-                            type="text"
-                            value={createForm.data.icon}
-                            onChange={(e) => createForm.setData('icon', e.target.value)}
-                            placeholder="✨"
-                            className={inputClass}
-                        />
-                    </div>
-
-                    <div className="sm:col-span-2">
-                        <label className="mb-1 block text-xs font-medium text-zinc-700 dark:text-zinc-300">Cor</label>
-                        <select
-                            value={createForm.data.color_token}
-                            onChange={(e) => createForm.setData('color_token', e.target.value)}
-                            className={inputClass}
-                        >
-                            {COLOR_TOKEN_OPTIONS.map((opt) => (
-                                <option key={opt.value} value={opt.value}>
-                                    {opt.label}
-                                </option>
-                            ))}
-                        </select>
-                    </div>
-
-                    <div className="flex flex-col justify-end sm:col-span-1">
-                        <div className="flex h-10 items-center justify-center rounded-lg border border-dashed border-zinc-300 px-2 dark:border-zinc-700">
-                            <span
-                                className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold ${tokenBadgeClass(createForm.data.color_token)}`}
+                <CardContent>
+                    <form onSubmit={submitCreate}>
+                        <FieldGroup className="grid grid-cols-1 gap-4 sm:grid-cols-6">
+                            <Field
+                                className="sm:col-span-2"
+                                data-invalid={Boolean(createForm.errors.name) || undefined}
                             >
-                                {createForm.data.icon && <span>{createForm.data.icon}</span>}
-                                <span>{createForm.data.name || 'Preview'}</span>
-                            </span>
-                        </div>
-                    </div>
+                                <FieldLabel htmlFor="create-badge-name">Nome</FieldLabel>
+                                <Input
+                                    id="create-badge-name"
+                                    type="text"
+                                    value={createForm.data.name}
+                                    onChange={(e) => createForm.setData('name', e.target.value)}
+                                    placeholder="Edição Limitada"
+                                    aria-invalid={Boolean(createForm.errors.name) || undefined}
+                                />
+                                <FieldError>{createForm.errors.name}</FieldError>
+                            </Field>
 
-                    <div className="flex items-center justify-between sm:col-span-6">
-                        <label className="inline-flex items-center gap-2 text-sm text-zinc-700 dark:text-zinc-300">
-                            <input
-                                type="checkbox"
-                                checked={createForm.data.is_active}
-                                onChange={(e) => createForm.setData('is_active', e.target.checked)}
-                            />
-                            Badge ativa
-                        </label>
+                            <Field className="sm:col-span-1">
+                                <FieldLabel htmlFor="create-badge-icon">Ícone</FieldLabel>
+                                <Input
+                                    id="create-badge-icon"
+                                    type="text"
+                                    value={createForm.data.icon}
+                                    onChange={(e) => createForm.setData('icon', e.target.value)}
+                                    placeholder="✨"
+                                />
+                            </Field>
 
-                        <button
-                            type="submit"
-                            disabled={createForm.processing}
-                            className="cursor-pointer rounded-xl bg-zinc-900 px-5 py-2.5 text-sm font-medium text-white hover:bg-zinc-800 disabled:opacity-50 dark:bg-[#F53003] dark:hover:bg-[#d92a02]"
-                        >
-                            {createForm.processing ? 'Salvando...' : 'Criar badge'}
-                        </button>
-                    </div>
-                </form>
-            </section>
+                            <Field className="sm:col-span-2">
+                                <FieldLabel htmlFor="create-badge-color">Cor</FieldLabel>
+                                <Select
+                                    value={createForm.data.color_token}
+                                    onValueChange={(value) => createForm.setData('color_token', value)}
+                                >
+                                    <SelectTrigger id="create-badge-color" className="w-full">
+                                        <SelectValue />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectGroup>
+                                            {COLOR_TOKEN_OPTIONS.map((opt) => (
+                                                <SelectItem key={opt.value} value={opt.value}>
+                                                    {opt.label}
+                                                </SelectItem>
+                                            ))}
+                                        </SelectGroup>
+                                    </SelectContent>
+                                </Select>
+                            </Field>
+
+                            <div className="flex flex-col justify-end sm:col-span-1">
+                                <div className="flex h-8 items-center justify-center rounded-lg border border-dashed px-2">
+                                    <Badge className={tokenBadgeClass(createForm.data.color_token)}>
+                                        {createForm.data.icon && <span>{createForm.data.icon}</span>}
+                                        <span>{createForm.data.name || 'Preview'}</span>
+                                    </Badge>
+                                </div>
+                            </div>
+
+                            <div className="flex flex-wrap items-center justify-between gap-4 sm:col-span-6">
+                                <Field orientation="horizontal" className="w-auto">
+                                    <Switch
+                                        id="create-badge-active"
+                                        checked={createForm.data.is_active}
+                                        onCheckedChange={(checked) => createForm.setData('is_active', checked)}
+                                    />
+                                    <FieldLabel htmlFor="create-badge-active" className="font-normal">
+                                        Badge ativa
+                                    </FieldLabel>
+                                </Field>
+
+                                <Button
+                                    type="submit"
+                                    disabled={createForm.processing}
+                                    className="bg-brand text-brand-foreground hover:bg-brand/90"
+                                >
+                                    {createForm.processing ? (
+                                        <Spinner data-icon="inline-start" />
+                                    ) : (
+                                        <PlusIcon data-icon="inline-start" />
+                                    )}
+                                    {createForm.processing ? 'Salvando...' : 'Criar badge'}
+                                </Button>
+                            </div>
+                        </FieldGroup>
+                    </form>
+                </CardContent>
+            </Card>
 
             <section className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 {badges.map((badge) => (
-                    <div
-                        key={badge.id}
-                        className="rounded-2xl border border-zinc-200 bg-white p-5 shadow-xs dark:border-zinc-800 dark:bg-zinc-900"
-                    >
-                        {editingId === badge.id ? (
-                            <form
-                                onSubmit={(e) => submitEdit(e, badge.id)}
-                                className="grid grid-cols-1 gap-3 sm:grid-cols-4"
-                            >
-                                <div className="sm:col-span-2">
-                                    <label className="mb-1 block text-xs text-zinc-500">Nome</label>
-                                    <input
-                                        type="text"
-                                        value={editForm.data.name}
-                                        onChange={(e) => editForm.setData('name', e.target.value)}
-                                        className={inputClass}
-                                    />
-                                </div>
-                                <div className="sm:col-span-1">
-                                    <label className="mb-1 block text-xs text-zinc-500">Ícone</label>
-                                    <input
-                                        type="text"
-                                        value={editForm.data.icon}
-                                        onChange={(e) => editForm.setData('icon', e.target.value)}
-                                        className={inputClass}
-                                    />
-                                </div>
-                                <div className="sm:col-span-1">
-                                    <label className="mb-1 block text-xs text-zinc-500">Cor</label>
-                                    <select
-                                        value={editForm.data.color_token}
-                                        onChange={(e) => editForm.setData('color_token', e.target.value)}
-                                        className={inputClass}
-                                    >
-                                        {COLOR_TOKEN_OPTIONS.map((opt) => (
-                                            <option key={opt.value} value={opt.value}>
-                                                {opt.label}
-                                            </option>
-                                        ))}
-                                    </select>
-                                </div>
-                                <div className="flex items-center justify-between sm:col-span-4">
-                                    <label className="inline-flex items-center gap-2 text-xs text-zinc-700 dark:text-zinc-300">
-                                        <input
-                                            type="checkbox"
-                                            checked={editForm.data.is_active}
-                                            onChange={(e) => editForm.setData('is_active', e.target.checked)}
-                                        />
-                                        Ativa
-                                    </label>
-                                    <div className="flex gap-2">
-                                        <button
-                                            type="button"
-                                            onClick={() => setEditingId(null)}
-                                            className="cursor-pointer rounded-lg border border-zinc-300 px-3 py-1.5 text-xs dark:border-zinc-700"
-                                        >
-                                            Cancelar
-                                        </button>
-                                        <button
-                                            type="submit"
-                                            disabled={editForm.processing}
-                                            className="cursor-pointer rounded-lg bg-zinc-900 px-4 py-1.5 text-xs font-semibold text-white dark:bg-[#F53003]"
-                                        >
-                                            Salvar
-                                        </button>
+                    <Card key={badge.id} size="sm" className="shadow-xs">
+                        <CardContent>
+                            {editingId === badge.id ? (
+                                <form onSubmit={(e) => submitEdit(e, badge.id)}>
+                                    <FieldGroup className="grid grid-cols-1 gap-3 sm:grid-cols-4">
+                                        <Field className="sm:col-span-2">
+                                            <FieldLabel htmlFor={`edit-badge-name-${badge.id}`}>Nome</FieldLabel>
+                                            <Input
+                                                id={`edit-badge-name-${badge.id}`}
+                                                type="text"
+                                                value={editForm.data.name}
+                                                onChange={(e) => editForm.setData('name', e.target.value)}
+                                            />
+                                        </Field>
+                                        <Field className="sm:col-span-1">
+                                            <FieldLabel htmlFor={`edit-badge-icon-${badge.id}`}>Ícone</FieldLabel>
+                                            <Input
+                                                id={`edit-badge-icon-${badge.id}`}
+                                                type="text"
+                                                value={editForm.data.icon}
+                                                onChange={(e) => editForm.setData('icon', e.target.value)}
+                                            />
+                                        </Field>
+                                        <Field className="sm:col-span-1">
+                                            <FieldLabel htmlFor={`edit-badge-color-${badge.id}`}>Cor</FieldLabel>
+                                            <Select
+                                                value={editForm.data.color_token}
+                                                onValueChange={(value) => editForm.setData('color_token', value)}
+                                            >
+                                                <SelectTrigger id={`edit-badge-color-${badge.id}`} className="w-full">
+                                                    <SelectValue />
+                                                </SelectTrigger>
+                                                <SelectContent>
+                                                    <SelectGroup>
+                                                        {COLOR_TOKEN_OPTIONS.map((opt) => (
+                                                            <SelectItem key={opt.value} value={opt.value}>
+                                                                {opt.label}
+                                                            </SelectItem>
+                                                        ))}
+                                                    </SelectGroup>
+                                                </SelectContent>
+                                            </Select>
+                                        </Field>
+                                        <div className="flex items-center justify-between sm:col-span-4">
+                                            <Field orientation="horizontal" className="w-auto">
+                                                <Switch
+                                                    id={`edit-badge-active-${badge.id}`}
+                                                    checked={editForm.data.is_active}
+                                                    onCheckedChange={(checked) =>
+                                                        editForm.setData('is_active', checked)
+                                                    }
+                                                />
+                                                <FieldLabel
+                                                    htmlFor={`edit-badge-active-${badge.id}`}
+                                                    className="text-xs font-normal"
+                                                >
+                                                    Ativa
+                                                </FieldLabel>
+                                            </Field>
+                                            <div className="flex gap-2">
+                                                <Button
+                                                    type="button"
+                                                    variant="outline"
+                                                    size="sm"
+                                                    onClick={() => setEditingId(null)}
+                                                >
+                                                    Cancelar
+                                                </Button>
+                                                <Button
+                                                    type="submit"
+                                                    size="sm"
+                                                    disabled={editForm.processing}
+                                                    className="bg-brand text-brand-foreground hover:bg-brand/90"
+                                                >
+                                                    Salvar
+                                                </Button>
+                                            </div>
+                                        </div>
+                                    </FieldGroup>
+                                </form>
+                            ) : (
+                                <div className="flex items-center justify-between gap-4">
+                                    <div className="flex flex-col gap-1.5">
+                                        <div className="flex items-center gap-2">
+                                            <Badge className={tokenBadgeClass(badge.color_token)}>
+                                                {badge.icon && <span>{badge.icon}</span>}
+                                                <span>{badge.name}</span>
+                                            </Badge>
+                                            {!badge.is_active && <Badge variant="secondary">Inativa</Badge>}
+                                        </div>
+                                        <p className="text-xs text-muted-foreground">
+                                            {badge.products_count ?? 0} produto(s) vinculado(s) · /{badge.slug}
+                                        </p>
                                     </div>
-                                </div>
-                            </form>
-                        ) : (
-                            <div className="flex items-center justify-between gap-4">
-                                <div>
-                                    <div className="flex items-center gap-2">
-                                        <span
-                                            className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-semibold ${tokenBadgeClass(badge.color_token)}`}
-                                        >
-                                            {badge.icon && <span>{badge.icon}</span>}
-                                            <span>{badge.name}</span>
-                                        </span>
-                                        {!badge.is_active && (
-                                            <span className="rounded bg-zinc-200 px-2 py-0.5 text-xs text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400">
-                                                Inativa
-                                            </span>
-                                        )}
-                                    </div>
-                                    <p className="mt-2 text-xs text-zinc-500 dark:text-zinc-400">
-                                        {badge.products_count ?? 0} produto(s) vinculado(s) · /{badge.slug}
-                                    </p>
-                                </div>
 
-                                <div className="flex gap-3 text-xs font-semibold">
-                                    <button
-                                        type="button"
-                                        onClick={() => startEdit(badge)}
-                                        className="cursor-pointer text-zinc-900 underline hover:text-[#F53003] dark:text-zinc-100"
-                                    >
-                                        Editar
-                                    </button>
-                                    <button
-                                        type="button"
-                                        onClick={() => removeBadge(badge.id)}
-                                        className="cursor-pointer text-red-600 hover:underline dark:text-red-400"
-                                    >
-                                        Remover
-                                    </button>
+                                    <div className="flex items-center gap-2">
+                                        <Button
+                                            type="button"
+                                            variant="outline"
+                                            size="xs"
+                                            onClick={() => startEdit(badge)}
+                                        >
+                                            <PencilIcon data-icon="inline-start" />
+                                            Editar
+                                        </Button>
+                                        <Button
+                                            type="button"
+                                            variant="ghost"
+                                            size="xs"
+                                            className="text-destructive hover:text-destructive"
+                                            onClick={() => removeBadge(badge.id)}
+                                        >
+                                            <Trash2Icon data-icon="inline-start" />
+                                            Remover
+                                        </Button>
+                                    </div>
                                 </div>
-                            </div>
-                        )}
-                    </div>
+                            )}
+                        </CardContent>
+                    </Card>
                 ))}
             </section>
         </StoreLayout>

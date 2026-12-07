@@ -1,12 +1,48 @@
-import { Head, router, usePage } from '@inertiajs/react';
-import { useState } from 'react';
+import { Head, Link, router, usePage } from '@inertiajs/react';
+import {
+    ArmchairIcon,
+    ArrowRightIcon,
+    CpuIcon,
+    FlameIcon,
+    LayersIcon,
+    PackageSearchIcon,
+    SearchIcon,
+    SlidersHorizontalIcon,
+    SparklesIcon,
+    TagIcon,
+    TreePineIcon,
+    XIcon,
+} from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
 
-import CouponBanners from '../../components/CouponBanners';
-import ProductCard from '../../components/ProductCard';
-import StoreLayout from '../../layouts/StoreLayout';
-import { triggerFlyToCart } from '../../lib/flyToCart';
-import { formatBRL, tokenBadgeClass } from '../../lib/format';
-import type { Badge, Category, Coupon, Product, SearchTerm, SharedPageProps } from '../../types/store';
+import CouponBanners from '@/components/CouponBanners';
+import ProductCard from '@/components/ProductCard';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
+import { Checkbox } from '@/components/ui/checkbox';
+import {
+    Command,
+    CommandDialog,
+    CommandEmpty,
+    CommandGroup,
+    CommandInput,
+    CommandItem,
+    CommandList,
+    CommandSeparator,
+    CommandShortcut,
+} from '@/components/ui/command';
+import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty';
+import { Field, FieldLabel } from '@/components/ui/field';
+import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from '@/components/ui/input-group';
+import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Separator } from '@/components/ui/separator';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
+import StoreLayout from '@/layouts/StoreLayout';
+import { triggerFlyToCart } from '@/lib/flyToCart';
+import { formatBRL, tokenBadgeClass } from '@/lib/format';
+import type { Badge as StoreBadge, Category, Coupon, Product, SearchTerm, SharedPageProps } from '@/types/store';
 
 interface FilterState {
     q: string;
@@ -20,7 +56,7 @@ interface FilterState {
 interface Props {
     products: Product[];
     categories: Category[];
-    badges: Badge[];
+    badges: StoreBadge[];
     bestSellers: Product[];
     topSearchTerms: SearchTerm[];
     suggestions: Product[];
@@ -35,6 +71,15 @@ interface Props {
     savedCep: string | null;
     appliedCouponCode: string | null;
 }
+
+const SORT_LABELS: Record<string, string> = {
+    relevance: 'Relevância',
+    best_sellers: 'Mais vendidos',
+    most_searched: 'Mais buscados',
+    price_asc: 'Menor preço',
+    price_desc: 'Maior preço',
+    newest: 'Novidades',
+};
 
 export default function Index({
     products,
@@ -52,8 +97,30 @@ export default function Index({
     const { storeSettings } = usePage<SharedPageProps>().props;
     const [search, setSearch] = useState(filters.q ?? '');
     const [justAddedId, setJustAddedId] = useState<number | null>(null);
+    const [commandOpen, setCommandOpen] = useState(false);
+    const [catalogTab, setCatalogTab] = useState<'all' | 'best_sellers'>('all');
 
     const themePreset = storeSettings?.theme_preset ?? 'natal';
+
+    useEffect(() => {
+        function onKeyDown(event: KeyboardEvent) {
+            if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+                event.preventDefault();
+                setCommandOpen((open) => !open);
+            }
+        }
+        window.addEventListener('keydown', onKeyDown);
+        return () => window.removeEventListener('keydown', onKeyDown);
+    }, []);
+
+    const commandProducts = useMemo(() => {
+        const seen = new Set<number>();
+        return [...products, ...bestSellers, ...suggestions].filter((item) => {
+            if (seen.has(item.id)) return false;
+            seen.add(item.id);
+            return true;
+        });
+    }, [products, bestSellers, suggestions]);
 
     function applyFilters(patch: Partial<FilterState>) {
         const next: FilterState = { ...filters, q: search, ...patch };
@@ -69,6 +136,19 @@ export default function Index({
             },
             { preserveState: true, replace: true },
         );
+    }
+
+    function resetAllFilters() {
+        setSearch('');
+        setCatalogTab('all');
+        applyFilters({
+            q: '',
+            category: '',
+            electronic: '',
+            badge: '',
+            sort: 'relevance',
+            in_stock: false,
+        });
     }
 
     function addToCart(product: Product, sourceEl: HTMLElement) {
@@ -97,29 +177,108 @@ export default function Index({
 
     const heroThemeClass =
         themePreset === 'natal'
-            ? 'border-red-200/80 bg-gradient-to-br from-red-50 via-white to-emerald-50/70 dark:border-red-900/60 dark:from-red-950/40 dark:via-zinc-900 dark:to-emerald-950/35'
+            ? 'border-red-200/80 bg-gradient-to-br from-red-50 via-card to-emerald-50/70 dark:border-red-900/60 dark:from-red-950/40 dark:via-card dark:to-emerald-950/35'
             : themePreset === 'black_friday'
-              ? 'border-amber-300/60 bg-gradient-to-br from-zinc-900 via-zinc-900 to-amber-950 text-white dark:border-amber-700/50'
-              : 'border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900';
+              ? 'border-amber-300/60 bg-gradient-to-br from-zinc-950 via-zinc-900 to-amber-950 text-white dark:border-amber-700/50'
+              : 'border-border bg-card';
 
-    const heroTitleClass = themePreset === 'black_friday' ? 'text-white' : 'text-zinc-950 dark:text-white';
-    const heroSubtitleClass = themePreset === 'black_friday' ? 'text-zinc-300' : 'text-zinc-600 dark:text-zinc-300';
+    const heroTitleClass = themePreset === 'black_friday' ? 'text-white' : 'text-foreground';
+    const heroSubtitleClass = themePreset === 'black_friday' ? 'text-zinc-300' : 'text-muted-foreground';
 
     return (
         <StoreLayout>
             <Head title="LojaRust — Setup & Tecnologia" />
 
+            <CommandDialog
+                open={commandOpen}
+                onOpenChange={setCommandOpen}
+                title="Busca rápida no catálogo"
+                description="Encontre produtos, categorias ou termos populares com atalho de teclado."
+            >
+                <Command>
+                    <CommandInput placeholder="Buscar produto, categoria ou termo..." />
+                    <CommandList>
+                        <CommandEmpty>Nenhum item correspondente no catálogo carregado.</CommandEmpty>
+                        <CommandGroup heading="Produtos">
+                            {commandProducts.slice(0, 8).map((item) => (
+                                <CommandItem
+                                    key={`cmd-prod-${item.id}`}
+                                    value={`${item.name} ${item.category} ${item.badge ?? ''}`}
+                                    onSelect={() => {
+                                        setCommandOpen(false);
+                                        router.visit(`/products/${item.slug}`);
+                                    }}
+                                >
+                                    <PackageSearchIcon className="text-muted-foreground" />
+                                    <span className="truncate font-medium">{item.name}</span>
+                                    <CommandShortcut>{formatBRL(item.price)}</CommandShortcut>
+                                </CommandItem>
+                            ))}
+                        </CommandGroup>
+                        <CommandSeparator />
+                        <CommandGroup heading="Categorias">
+                            {categories.map((cat) => (
+                                <CommandItem
+                                    key={`cmd-cat-${cat.id}`}
+                                    value={`${cat.name} ${cat.badge_label ?? ''}`}
+                                    onSelect={() => {
+                                        setCommandOpen(false);
+                                        applyFilters({ category: cat.name });
+                                    }}
+                                >
+                                    <LayersIcon className="text-muted-foreground" />
+                                    <span>{cat.name}</span>
+                                    <CommandShortcut>{cat.is_electronic ? 'Eletrônico' : 'Setup'}</CommandShortcut>
+                                </CommandItem>
+                            ))}
+                        </CommandGroup>
+                        {topSearchTerms.length > 0 && (
+                            <>
+                                <CommandSeparator />
+                                <CommandGroup heading="Mais buscados">
+                                    {topSearchTerms.map((term) => (
+                                        <CommandItem
+                                            key={`cmd-term-${term.id}`}
+                                            value={term.term}
+                                            onSelect={() => {
+                                                setCommandOpen(false);
+                                                setSearch(term.term);
+                                                applyFilters({ q: term.term });
+                                            }}
+                                        >
+                                            <SearchIcon className="text-muted-foreground" />
+                                            <span>{term.term}</span>
+                                            <CommandShortcut>{term.hits_count}x</CommandShortcut>
+                                        </CommandItem>
+                                    ))}
+                                </CommandGroup>
+                            </>
+                        )}
+                    </CommandList>
+                </Command>
+            </CommandDialog>
+
             <section className={`mb-8 rounded-3xl border p-6 shadow-xs transition sm:p-8 ${heroThemeClass}`}>
                 <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-center">
-                    <div>
-                        <span className="inline-flex items-center gap-1.5 rounded-full bg-red-100/90 px-3 py-1 text-xs font-semibold text-[#F53003] dark:bg-red-950/80 dark:text-red-300">
-                            <span>{themePreset === 'natal' ? '🎅' : themePreset === 'black_friday' ? '🔥' : '✨'}</span>
-                            <span>{storeSettings?.hero_badge ?? 'Especial de Natal · Tech 2026'}</span>
-                        </span>
-                        <h1 className={`mt-3 text-3xl font-semibold tracking-tight sm:text-4xl ${heroTitleClass}`}>
+                    <div className="flex flex-col gap-3">
+                        <div>
+                            <Badge className="bg-brand/15 text-brand dark:bg-brand/25 dark:text-red-200">
+                                {themePreset === 'natal' ? (
+                                    <TreePineIcon data-icon="inline-start" />
+                                ) : themePreset === 'black_friday' ? (
+                                    <FlameIcon data-icon="inline-start" />
+                                ) : (
+                                    <SparklesIcon data-icon="inline-start" />
+                                )}
+                                {storeSettings?.hero_badge ?? 'Especial de Natal · Tech 2026'}
+                            </Badge>
+                        </div>
+
+                        <h1 className={`text-3xl font-semibold tracking-tight sm:text-4xl ${heroTitleClass}`}>
                             {storeSettings?.hero_title ?? 'Hardware & Setup de Alta Performance'}
                         </h1>
-                        <p className={`mt-2 max-w-2xl text-sm leading-relaxed ${heroSubtitleClass}`}>
+
+                        <p className={`max-w-2xl text-sm leading-relaxed ${heroSubtitleClass}`}>
                             {storeSettings?.hero_subtitle}{' '}
                             <span className="font-medium">
                                 Frete grátis no PAC acima de {formatBRL(storeSettings?.free_shipping_threshold ?? 299)}.
@@ -128,90 +287,132 @@ export default function Index({
                         </p>
                     </div>
 
-                    <form
-                        onSubmit={(e) => {
-                            e.preventDefault();
-                            applyFilters({ q: search });
-                        }}
-                        className="flex w-full max-w-md gap-2"
-                    >
-                        <input
-                            type="search"
-                            value={search}
-                            onChange={(e) => setSearch(e.target.value)}
-                            placeholder="Buscar teclado, monitor, SSD, suporte..."
-                            className="w-full rounded-xl border border-zinc-300 bg-white px-4 py-2.5 text-sm text-zinc-900 focus:border-zinc-900 focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100 dark:focus:border-zinc-400"
-                        />
-                        <button
-                            type="submit"
-                            className="min-h-11 cursor-pointer rounded-xl bg-zinc-900 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-zinc-800 dark:bg-[#F53003] dark:hover:bg-[#d92a02]"
+                    <div className="flex w-full max-w-md flex-col gap-2">
+                        <form
+                            onSubmit={(e) => {
+                                e.preventDefault();
+                                applyFilters({ q: search });
+                            }}
+                            className="flex w-full gap-2"
                         >
-                            Buscar
-                        </button>
-                    </form>
+                            <InputGroup className="h-10 bg-background">
+                                <InputGroupAddon align="inline-start">
+                                    <SearchIcon />
+                                </InputGroupAddon>
+                                <InputGroupInput
+                                    type="search"
+                                    value={search}
+                                    onChange={(e) => setSearch(e.target.value)}
+                                    placeholder="Buscar teclado, monitor, SSD, suporte..."
+                                />
+                                {search && (
+                                    <InputGroupAddon align="inline-end">
+                                        <InputGroupButton
+                                            size="icon-xs"
+                                            aria-label="Limpar termo de busca"
+                                            onClick={() => {
+                                                setSearch('');
+                                                if (filters.q) applyFilters({ q: '' });
+                                            }}
+                                        >
+                                            <XIcon />
+                                        </InputGroupButton>
+                                    </InputGroupAddon>
+                                )}
+                            </InputGroup>
+                            <Button type="submit" size="lg">
+                                Buscar
+                            </Button>
+                        </form>
+
+                        <div className="flex items-center justify-between text-xs">
+                            <Button
+                                type="button"
+                                variant="ghost"
+                                size="xs"
+                                className={
+                                    themePreset === 'black_friday'
+                                        ? 'text-zinc-300 hover:text-white'
+                                        : 'text-muted-foreground'
+                                }
+                                onClick={() => setCommandOpen(true)}
+                            >
+                                <SearchIcon data-icon="inline-start" />
+                                Busca rápida no catálogo (⌘K)
+                            </Button>
+                        </div>
+                    </div>
                 </div>
 
                 <div className="mt-5 flex flex-wrap items-center gap-2">
-                    {[
-                        { value: '', label: `Todos (${counts.total})` },
-                        { value: 'electronic', label: `🔌 Eletrônicos (${counts.electronic})` },
-                        { value: 'non_electronic', label: `🪑 Não eletrônicos (${counts.non_electronic})` },
-                    ].map((opt) => (
-                        <button
-                            key={opt.value || 'all-types'}
-                            type="button"
-                            onClick={() => applyFilters({ electronic: opt.value })}
-                            className={`min-h-10 cursor-pointer touch-manipulation rounded-xl px-3.5 py-1.5 text-xs font-semibold transition active:scale-95 ${
-                                filters.electronic === opt.value
-                                    ? 'bg-[#F53003] text-white shadow-xs'
-                                    : 'bg-white/90 text-zinc-800 ring-1 ring-zinc-200 hover:bg-zinc-100 dark:bg-zinc-900/90 dark:text-zinc-200 dark:ring-zinc-700 dark:hover:bg-zinc-800'
-                            }`}
+                    <ToggleGroup
+                        type="single"
+                        variant="outline"
+                        spacing={2}
+                        value={filters.electronic || 'all'}
+                        onValueChange={(value) => {
+                            if (!value) return;
+                            applyFilters({ electronic: value === 'all' ? '' : value });
+                        }}
+                        aria-label="Filtrar por tipo de produto"
+                    >
+                        <ToggleGroupItem
+                            value="all"
+                            className="bg-background/90 data-[state=on]:border-brand data-[state=on]:bg-brand data-[state=on]:text-brand-foreground"
                         >
-                            {opt.label}
-                        </button>
-                    ))}
+                            Todos ({counts.total})
+                        </ToggleGroupItem>
+                        <ToggleGroupItem
+                            value="electronic"
+                            className="bg-background/90 data-[state=on]:border-brand data-[state=on]:bg-brand data-[state=on]:text-brand-foreground"
+                        >
+                            <CpuIcon data-icon="inline-start" />
+                            Eletrônicos ({counts.electronic})
+                        </ToggleGroupItem>
+                        <ToggleGroupItem
+                            value="non_electronic"
+                            className="bg-background/90 data-[state=on]:border-brand data-[state=on]:bg-brand data-[state=on]:text-brand-foreground"
+                        >
+                            <ArmchairIcon data-icon="inline-start" />
+                            Não eletrônicos ({counts.non_electronic})
+                        </ToggleGroupItem>
+                    </ToggleGroup>
                 </div>
 
                 <div className="no-scrollbar -mx-1 mt-4 flex flex-nowrap gap-2 overflow-x-auto px-1 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
-                    <button
+                    <Button
                         type="button"
+                        size="sm"
+                        variant={!filters.category ? 'default' : 'outline'}
                         onClick={() => applyFilters({ category: '' })}
-                        className={`min-h-10 shrink-0 cursor-pointer touch-manipulation rounded-full px-4 py-1.5 text-xs font-medium transition active:scale-95 ${
-                            !filters.category
-                                ? 'bg-zinc-900 text-white dark:bg-white dark:text-zinc-950'
-                                : 'bg-white/80 text-zinc-700 ring-1 ring-zinc-200 hover:bg-zinc-100 dark:bg-zinc-800/80 dark:text-zinc-300 dark:ring-zinc-700 dark:hover:bg-zinc-700'
-                        }`}
+                        className="shrink-0 rounded-full"
                     >
                         Todas as categorias
-                    </button>
+                    </Button>
                     {categories.map((category) => {
                         const isSelected =
                             filters.category.toLowerCase() === category.name.toLowerCase() ||
                             filters.category.toLowerCase() === category.slug.toLowerCase();
                         return (
-                            <button
+                            <Button
                                 key={`${category.id}-${category.slug}`}
                                 type="button"
+                                size="sm"
+                                variant={isSelected ? 'default' : 'outline'}
                                 onClick={() => applyFilters({ category: category.name })}
-                                className={`inline-flex min-h-10 shrink-0 cursor-pointer touch-manipulation items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium transition active:scale-95 ${
-                                    isSelected
-                                        ? 'bg-zinc-900 text-white dark:bg-white dark:text-zinc-950'
-                                        : 'bg-white/85 text-zinc-700 ring-1 ring-zinc-200 hover:bg-zinc-100 dark:bg-zinc-800/85 dark:text-zinc-200 dark:ring-zinc-700 dark:hover:bg-zinc-700'
-                                }`}
+                                className="shrink-0 rounded-full"
                             >
                                 <span>{category.icon}</span>
                                 <span>{category.name}</span>
                                 {typeof category.active_products_count === 'number' && (
-                                    <span className="opacity-70">({category.active_products_count})</span>
+                                    <span className="opacity-75">({category.active_products_count})</span>
                                 )}
                                 {category.badge_label && (
-                                    <span
-                                        className={`hidden rounded-full px-2 py-0.5 text-[10px] font-semibold sm:inline ${tokenBadgeClass(category.color_token)}`}
-                                    >
+                                    <Badge className={`hidden sm:inline-flex ${tokenBadgeClass(category.color_token)}`}>
                                         {category.badge_label}
-                                    </span>
+                                    </Badge>
                                 )}
-                            </button>
+                            </Button>
                         );
                     })}
                 </div>
@@ -219,115 +420,139 @@ export default function Index({
 
             <CouponBanners coupons={bannerCoupons} appliedCode={appliedCouponCode} themePreset={themePreset} />
 
-            <section className="mb-8 space-y-3 rounded-2xl border border-zinc-200 bg-white p-4 shadow-xs dark:border-zinc-800 dark:bg-zinc-900">
-                <div className="flex flex-col justify-between gap-3 md:flex-row md:items-center">
-                    <div className="flex flex-wrap items-center gap-2">
-                        <span className="text-xs font-semibold tracking-wide text-zinc-500 uppercase dark:text-zinc-400">
-                            🔍 Mais buscados:
-                        </span>
-                        {topSearchTerms.length === 0 ? (
-                            <span className="text-xs text-zinc-500 dark:text-zinc-400">
-                                Faça uma busca acima para destacar termos populares
+            <Card className="mb-8 shadow-xs" size="sm">
+                <CardContent className="flex flex-col gap-3">
+                    <div className="flex flex-col justify-between gap-3 md:flex-row md:items-center">
+                        <div className="flex flex-wrap items-center gap-2">
+                            <span className="inline-flex items-center gap-1.5 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+                                <SearchIcon className="size-3.5" />
+                                Mais buscados:
                             </span>
-                        ) : (
-                            topSearchTerms.map((item) => (
-                                <button
-                                    key={item.id}
+                            {topSearchTerms.length === 0 ? (
+                                <span className="text-xs text-muted-foreground">
+                                    Faça uma busca acima para destacar termos populares
+                                </span>
+                            ) : (
+                                topSearchTerms.map((item) => (
+                                    <Button
+                                        key={item.id}
+                                        type="button"
+                                        size="xs"
+                                        variant="outline"
+                                        className="rounded-full"
+                                        onClick={() => {
+                                            setSearch(item.term);
+                                            applyFilters({ q: item.term });
+                                        }}
+                                    >
+                                        <span>{item.term}</span>
+                                        <span className="text-muted-foreground">({item.hits_count})</span>
+                                    </Button>
+                                ))
+                            )}
+                        </div>
+
+                        <div className="flex flex-wrap items-center gap-3">
+                            <Field orientation="horizontal" className="w-auto">
+                                <Checkbox
+                                    id="filter-in-stock"
+                                    checked={filters.in_stock}
+                                    onCheckedChange={(checked) => applyFilters({ in_stock: Boolean(checked) })}
+                                />
+                                <FieldLabel htmlFor="filter-in-stock" className="text-xs font-medium">
+                                    Em estoque ({counts.in_stock})
+                                </FieldLabel>
+                            </Field>
+
+                            <Select
+                                value={filters.sort || 'relevance'}
+                                onValueChange={(value) => applyFilters({ sort: value })}
+                            >
+                                <SelectTrigger className="w-48" size="sm" aria-label="Ordenar catálogo">
+                                    <SlidersHorizontalIcon className="size-3.5 text-muted-foreground" />
+                                    <SelectValue placeholder="Ordenar catálogo">
+                                        {SORT_LABELS[filters.sort || 'relevance']}
+                                    </SelectValue>
+                                </SelectTrigger>
+                                <SelectContent>
+                                    <SelectGroup>
+                                        <SelectItem value="relevance">Ordenar: Relevância</SelectItem>
+                                        <SelectItem value="best_sellers">Mais vendidos</SelectItem>
+                                        <SelectItem value="most_searched">Mais buscados</SelectItem>
+                                        <SelectItem value="price_asc">Menor preço</SelectItem>
+                                        <SelectItem value="price_desc">Maior preço</SelectItem>
+                                        <SelectItem value="newest">Novidades</SelectItem>
+                                    </SelectGroup>
+                                </SelectContent>
+                            </Select>
+                        </div>
+                    </div>
+
+                    {badges.length > 0 && (
+                        <>
+                            <Separator />
+                            <div className="flex flex-wrap items-center gap-2">
+                                <span className="inline-flex items-center gap-1.5 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+                                    <TagIcon className="size-3.5" />
+                                    Badges:
+                                </span>
+                                <Button
                                     type="button"
-                                    onClick={() => {
-                                        setSearch(item.term);
-                                        applyFilters({ q: item.term });
-                                    }}
-                                    className="cursor-pointer rounded-full border border-zinc-200 bg-zinc-50 px-3 py-1 text-xs font-medium text-zinc-800 transition hover:border-zinc-300 hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-200 dark:hover:bg-zinc-800"
+                                    size="xs"
+                                    variant={!filters.badge ? 'default' : 'secondary'}
+                                    className="rounded-full"
+                                    onClick={() => applyFilters({ badge: '' })}
                                 >
-                                    {item.term} <span className="text-zinc-400">({item.hits_count})</span>
-                                </button>
-                            ))
-                        )}
-                    </div>
-
-                    <div className="flex flex-wrap items-center gap-3">
-                        <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-medium text-zinc-700 dark:text-zinc-300">
-                            <input
-                                type="checkbox"
-                                checked={filters.in_stock}
-                                onChange={(e) => applyFilters({ in_stock: e.target.checked })}
-                            />
-                            Em estoque ({counts.in_stock})
-                        </label>
-
-                        <select
-                            aria-label="Ordenar catálogo"
-                            value={filters.sort || 'relevance'}
-                            onChange={(e) => applyFilters({ sort: e.target.value })}
-                            className="rounded-xl border border-zinc-300 bg-white px-3 py-1.5 text-xs font-medium text-zinc-900 focus:border-zinc-900 focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100"
-                        >
-                            <option value="relevance">Ordenar: Relevância</option>
-                            <option value="best_sellers">Mais vendidos</option>
-                            <option value="most_searched">Mais buscados</option>
-                            <option value="price_asc">Menor preço</option>
-                            <option value="price_desc">Maior preço</option>
-                            <option value="newest">Novidades</option>
-                        </select>
-                    </div>
-                </div>
-
-                {badges.length > 0 && (
-                    <div className="flex flex-wrap items-center gap-2 border-t border-zinc-100 pt-3 dark:border-zinc-800">
-                        <span className="text-xs font-semibold tracking-wide text-zinc-500 uppercase dark:text-zinc-400">
-                            🏷️ Badges:
-                        </span>
-                        <button
-                            type="button"
-                            onClick={() => applyFilters({ badge: '' })}
-                            className={`cursor-pointer rounded-full px-3 py-1 text-xs font-medium ${
-                                !filters.badge
-                                    ? 'bg-zinc-900 text-white dark:bg-white dark:text-zinc-950'
-                                    : 'bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300'
-                            }`}
-                        >
-                            Todos
-                        </button>
-                        {badges.map((badge) => {
-                            const selected = filters.badge.toLowerCase() === badge.name.toLowerCase();
-                            return (
-                                <button
-                                    key={badge.id}
-                                    type="button"
-                                    onClick={() => applyFilters({ badge: selected ? '' : badge.name })}
-                                    className={`inline-flex cursor-pointer items-center gap-1 rounded-full px-3 py-1 text-xs font-semibold transition ${
-                                        selected
-                                            ? 'ring-2 ring-zinc-900 dark:ring-white'
-                                            : 'opacity-85 hover:opacity-100'
-                                    } ${tokenBadgeClass(badge.color_token)}`}
-                                >
-                                    {badge.icon && <span>{badge.icon}</span>}
-                                    <span>{badge.name}</span>
-                                </button>
-                            );
-                        })}
-                    </div>
-                )}
-            </section>
+                                    Todos
+                                </Button>
+                                {badges.map((badge) => {
+                                    const selected = filters.badge.toLowerCase() === badge.name.toLowerCase();
+                                    return (
+                                        <button
+                                            key={badge.id}
+                                            type="button"
+                                            onClick={() => applyFilters({ badge: selected ? '' : badge.name })}
+                                            className="cursor-pointer rounded-full focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                                        >
+                                            <Badge
+                                                className={`${tokenBadgeClass(badge.color_token)} ${
+                                                    selected ? 'ring-2 ring-foreground' : 'opacity-85 hover:opacity-100'
+                                                }`}
+                                            >
+                                                {badge.icon && <span>{badge.icon}</span>}
+                                                <span>{badge.name}</span>
+                                            </Badge>
+                                        </button>
+                                    );
+                                })}
+                            </div>
+                        </>
+                    )}
+                </CardContent>
+            </Card>
 
             {!hasActiveFilter && bestSellers.length > 0 && (
                 <section className="mb-10">
                     <div className="mb-4 flex items-center justify-between gap-2">
                         <div>
-                            <h2 className="text-lg font-semibold text-zinc-950 dark:text-white">
-                                🔥 Mais Vendidos da Loja
+                            <h2 className="flex items-center gap-2 text-lg font-semibold text-foreground">
+                                <FlameIcon className="size-5 text-warning" />
+                                Mais Vendidos da Loja
                             </h2>
-                            <p className="text-xs text-zinc-500 dark:text-zinc-400">
+                            <p className="text-xs text-muted-foreground">
                                 Ranking calculado em tempo real pelos pedidos confirmados no MySQL.
                             </p>
                         </div>
-                        <button
+                        <Button
                             type="button"
+                            variant="link"
+                            size="sm"
+                            className="text-brand"
                             onClick={() => applyFilters({ sort: 'best_sellers' })}
-                            className="cursor-pointer text-xs font-semibold text-[#F53003] hover:underline"
                         >
-                            Ordenar por mais vendidos →
-                        </button>
+                            Ordenar por mais vendidos
+                            <ArrowRightIcon data-icon="inline-end" />
+                        </Button>
                     </div>
                     <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
                         {bestSellers.slice(0, 3).map((product) => (
@@ -342,86 +567,105 @@ export default function Index({
                 </section>
             )}
 
-            <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-                <h2 className="text-lg font-semibold text-zinc-950 dark:text-white">
-                    {hasActiveFilter ? `Resultados (${products.length})` : `Catálogo Completo (${products.length})`}
-                </h2>
-                {hasActiveFilter && (
-                    <button
-                        type="button"
-                        onClick={() => {
-                            setSearch('');
-                            applyFilters({
-                                q: '',
-                                category: '',
-                                electronic: '',
-                                badge: '',
-                                sort: 'relevance',
-                                in_stock: false,
-                            });
-                        }}
-                        className="cursor-pointer text-xs font-semibold text-[#F53003] hover:underline"
-                    >
-                        Limpar todos os filtros
-                    </button>
-                )}
-            </div>
-
-            {products.length === 0 ? (
-                <div className="space-y-8">
-                    <div className="rounded-2xl border border-dashed border-zinc-300 bg-white p-10 text-center dark:border-zinc-700 dark:bg-zinc-900">
-                        <p className="text-sm text-zinc-600 dark:text-zinc-400">
-                            Nenhum produto encontrado para essa combinação de busca e filtros.
-                        </p>
-                        <button
-                            type="button"
-                            onClick={() => {
-                                setSearch('');
-                                applyFilters({
-                                    q: '',
-                                    category: '',
-                                    electronic: '',
-                                    badge: '',
-                                    sort: 'relevance',
-                                    in_stock: false,
-                                });
-                            }}
-                            className="mt-4 cursor-pointer rounded-lg border border-zinc-300 px-4 py-2 text-sm font-medium text-zinc-800 hover:bg-zinc-50 dark:border-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-800"
-                        >
-                            Limpar filtros
-                        </button>
+            <Tabs
+                value={catalogTab}
+                onValueChange={(value) => setCatalogTab(value as 'all' | 'best_sellers')}
+                className="gap-4"
+            >
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div className="flex flex-wrap items-center gap-3">
+                        <h2 className="text-lg font-semibold text-foreground">
+                            {hasActiveFilter
+                                ? `Resultados (${products.length})`
+                                : `Catálogo Completo (${products.length})`}
+                        </h2>
+                        {!hasActiveFilter && bestSellers.length > 0 && (
+                            <TabsList>
+                                <TabsTrigger value="all">Todos ({products.length})</TabsTrigger>
+                                <TabsTrigger value="best_sellers">
+                                    <FlameIcon className="size-3.5 text-warning" />
+                                    Top Vendas ({bestSellers.length})
+                                </TabsTrigger>
+                            </TabsList>
+                        )}
                     </div>
 
-                    {suggestions.length > 0 && (
-                        <section>
-                            <h3 className="mb-4 text-base font-semibold text-zinc-950 dark:text-white">
-                                Sugestões que podem te interessar
-                            </h3>
-                            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                                {suggestions.map((product) => (
-                                    <ProductCard
-                                        key={`sug-${product.id}`}
-                                        product={product}
-                                        wasAdded={justAddedId === product.id}
-                                        onAddToCart={addToCart}
-                                    />
-                                ))}
-                            </div>
-                        </section>
+                    {hasActiveFilter && (
+                        <Button type="button" variant="link" size="sm" className="text-brand" onClick={resetAllFilters}>
+                            Limpar todos os filtros
+                        </Button>
                     )}
                 </div>
-            ) : (
-                <section className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                    {products.map((product) => (
-                        <ProductCard
-                            key={product.id}
-                            product={product}
-                            wasAdded={justAddedId === product.id}
-                            onAddToCart={addToCart}
-                        />
-                    ))}
-                </section>
-            )}
+
+                <TabsContent value="all">
+                    {products.length === 0 ? (
+                        <div className="flex flex-col gap-8">
+                            <Empty className="border bg-card">
+                                <EmptyHeader>
+                                    <EmptyMedia variant="icon">
+                                        <PackageSearchIcon />
+                                    </EmptyMedia>
+                                    <EmptyTitle>Nenhum produto encontrado</EmptyTitle>
+                                    <EmptyDescription>
+                                        Não encontramos itens para essa combinação de busca e filtros.
+                                    </EmptyDescription>
+                                </EmptyHeader>
+                                <EmptyContent>
+                                    <Button type="button" variant="outline" onClick={resetAllFilters}>
+                                        Limpar filtros
+                                    </Button>
+                                </EmptyContent>
+                            </Empty>
+
+                            {suggestions.length > 0 && (
+                                <section>
+                                    <h3 className="mb-4 text-base font-semibold text-foreground">
+                                        Sugestões que podem te interessar
+                                    </h3>
+                                    <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                                        {suggestions.map((product) => (
+                                            <ProductCard
+                                                key={`sug-${product.id}`}
+                                                product={product}
+                                                wasAdded={justAddedId === product.id}
+                                                onAddToCart={addToCart}
+                                            />
+                                        ))}
+                                    </div>
+                                </section>
+                            )}
+                        </div>
+                    ) : (
+                        <section className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                            {products.map((product) => (
+                                <ProductCard
+                                    key={product.id}
+                                    product={product}
+                                    wasAdded={justAddedId === product.id}
+                                    onAddToCart={addToCart}
+                                />
+                            ))}
+                        </section>
+                    )}
+                </TabsContent>
+
+                <TabsContent value="best_sellers">
+                    <section className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                        {bestSellers.map((product) => (
+                            <ProductCard
+                                key={`tab-best-${product.id}`}
+                                product={product}
+                                wasAdded={justAddedId === product.id}
+                                onAddToCart={addToCart}
+                            />
+                        ))}
+                    </section>
+                </TabsContent>
+            </Tabs>
+
+            <Link href="/cart" className="sr-only">
+                Ir para o carrinho
+            </Link>
         </StoreLayout>
     );
 }

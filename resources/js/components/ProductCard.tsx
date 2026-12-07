@@ -1,7 +1,12 @@
 import { Link } from '@inertiajs/react';
+import { ArmchairIcon, ArrowRightIcon, CheckIcon, CpuIcon, FlameIcon, ShoppingBagIcon, TruckIcon } from 'lucide-react';
 
-import { formatBRL, formatWeight, tokenBadgeClass, tokenGradientClass } from '../lib/format';
-import type { Product } from '../types/store';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
+import { formatBRL, formatWeight, tokenBadgeClass, tokenGradientClass } from '@/lib/format';
+import { cn } from '@/lib/utils';
+import type { Product } from '@/types/store';
 
 export default function ProductCard({
     product,
@@ -18,85 +23,73 @@ export default function ProductCard({
     const isElectronic = product.is_electronic ?? true;
 
     return (
-        <article className="group flex flex-col justify-between overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-xs transition duration-200 hover:-translate-y-0.5 hover:border-zinc-300 hover:shadow-md dark:border-zinc-800 dark:bg-zinc-900 dark:hover:border-zinc-700">
-            <div>
-                <div className={`bg-gradient-to-r px-5 pt-4 pb-3 ${gradient}`}>
+        <Card className="group justify-between pt-0 transition duration-200 hover:-translate-y-0.5 hover:shadow-md">
+            <div className="flex flex-col gap-3">
+                <div className={cn('bg-gradient-to-r px-5 pt-4 pb-3', gradient)}>
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="inline-flex items-center gap-1.5 text-xs font-semibold tracking-wide text-zinc-700 uppercase dark:text-zinc-200">
+                        <span className="inline-flex items-center gap-1.5 text-xs font-semibold tracking-wide text-foreground uppercase">
                             <span>{icon}</span>
                             <span>{product.category}</span>
                         </span>
 
                         <div className="flex flex-wrap items-center gap-1.5">
-                            <span
-                                className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
-                                    isElectronic
-                                        ? 'bg-sky-100/90 text-sky-800 dark:bg-sky-950/70 dark:text-sky-200'
-                                        : 'bg-stone-200/90 text-stone-800 dark:bg-stone-800 dark:text-stone-200'
-                                }`}
-                            >
+                            <Badge variant={isElectronic ? 'secondary' : 'outline'}>
+                                {isElectronic ? (
+                                    <CpuIcon data-icon="inline-start" />
+                                ) : (
+                                    <ArmchairIcon data-icon="inline-start" />
+                                )}
                                 {isElectronic ? 'Eletrônico' : 'Não eletrônico'}
-                            </span>
+                            </Badge>
 
                             {product.badge && (
-                                <span
-                                    className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-semibold shadow-2xs ${tokenBadgeClass(product.badge_color)}`}
-                                >
+                                <Badge variant="secondary" className={tokenBadgeClass(product.badge_color)}>
                                     {product.badge_icon && <span>{product.badge_icon}</span>}
                                     <span>{product.badge}</span>
-                                </span>
+                                </Badge>
                             )}
                         </div>
                     </div>
 
                     {(product.category_badge || product.is_best_seller || product.qualifies_free_shipping) && (
                         <div className="mt-2 flex flex-wrap gap-1.5">
-                            {product.category_badge && (
-                                <span className="rounded-md bg-white/80 px-2 py-0.5 text-[10px] font-medium text-zinc-700 dark:bg-zinc-900/80 dark:text-zinc-300">
-                                    {product.category_badge}
-                                </span>
-                            )}
+                            {product.category_badge && <Badge variant="outline">{product.category_badge}</Badge>}
                             {product.is_best_seller && (
-                                <span className="rounded-md bg-amber-500/90 px-2 py-0.5 text-[10px] font-bold text-white">
-                                    🔥 Mais vendido ({product.units_sold})
-                                </span>
+                                <Badge className="bg-warning text-warning-foreground">
+                                    <FlameIcon data-icon="inline-start" />
+                                    Mais vendido ({product.units_sold})
+                                </Badge>
                             )}
                             {product.qualifies_free_shipping && (
-                                <span className="rounded-md bg-emerald-600/90 px-2 py-0.5 text-[10px] font-bold text-white">
-                                    🚚 Frete grátis
-                                </span>
+                                <Badge className="bg-success text-success-foreground">
+                                    <TruckIcon data-icon="inline-start" />
+                                    Frete grátis
+                                </Badge>
                             )}
                         </div>
                     )}
                 </div>
 
-                <div className="px-5 pt-2.5">
-                    <Link
-                        href={`/products/${product.slug}`}
-                        className="block text-lg font-semibold text-zinc-950 transition group-hover:text-[#F53003] dark:text-zinc-50"
-                    >
-                        {product.name}
-                    </Link>
-
-                    <p className="mt-1.5 line-clamp-2 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
-                        {product.description}
-                    </p>
-                </div>
+                <CardHeader>
+                    <CardTitle className="line-clamp-2 text-base transition group-hover:text-brand">
+                        <Link href={`/products/${product.slug}`}>{product.name}</Link>
+                    </CardTitle>
+                    <CardDescription className="line-clamp-2">{product.description}</CardDescription>
+                </CardHeader>
             </div>
 
-            <div className="mt-5 border-t border-zinc-100 px-5 pt-4 pb-5 dark:border-zinc-800">
+            <CardContent className="flex flex-col gap-1 pt-2">
                 <div className="flex items-baseline justify-between gap-2">
-                    <span className="text-2xl font-semibold text-zinc-950 dark:text-white">
-                        {formatBRL(product.price)}
-                    </span>
+                    <span className="text-2xl font-semibold tracking-tight">{formatBRL(product.price)}</span>
                     <span
-                        className={`text-xs font-medium ${
+                        className={cn(
+                            'text-xs font-medium',
                             product.stock === 0
-                                ? 'text-red-600 dark:text-red-400'
+                                ? 'text-destructive'
                                 : lowStock
                                   ? 'text-amber-600 dark:text-amber-400'
-                                  : 'text-zinc-500 dark:text-zinc-400'
-                        }`}
+                                  : 'text-muted-foreground',
+                        )}
                     >
                         {formatWeight(product.weight_grams)} ·{' '}
                         {product.stock > 0
@@ -106,39 +99,43 @@ export default function ProductCard({
                             : 'Esgotado'}
                     </span>
                 </div>
+            </CardContent>
 
+            <CardFooter className="gap-2">
                 {onAddToCart ? (
-                    <div className="mt-4 flex gap-2">
-                        <button
+                    <>
+                        <Button
                             type="button"
+                            size="lg"
                             disabled={product.stock <= 0}
                             onClick={(e) => onAddToCart(product, e.currentTarget)}
-                            className={`min-h-11 flex-1 cursor-pointer touch-manipulation rounded-xl px-4 py-2.5 text-sm font-medium text-white transition active:scale-95 disabled:cursor-not-allowed disabled:bg-zinc-300 dark:disabled:bg-zinc-700 ${
+                            className={cn(
+                                'h-10 flex-1 touch-manipulation active:scale-95',
                                 wasAdded
-                                    ? 'bg-emerald-600'
-                                    : 'bg-zinc-900 hover:bg-zinc-800 dark:bg-[#F53003] dark:hover:bg-[#d92a02]'
-                            }`}
+                                    ? 'bg-success text-success-foreground hover:bg-success/90'
+                                    : 'bg-brand text-brand-foreground hover:bg-brand/90',
+                            )}
                         >
-                            {product.stock <= 0 ? 'Indisponível' : wasAdded ? '✓ Adicionado!' : 'Adicionar ao carrinho'}
-                        </button>
-                        <Link
-                            href={`/products/${product.slug}`}
-                            className="inline-flex min-h-11 items-center rounded-xl border border-zinc-200 px-3.5 py-2.5 text-sm font-medium text-zinc-700 transition hover:bg-zinc-50 dark:border-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-800"
-                        >
-                            Detalhes
-                        </Link>
-                    </div>
+                            {wasAdded ? (
+                                <CheckIcon data-icon="inline-start" />
+                            ) : (
+                                <ShoppingBagIcon data-icon="inline-start" />
+                            )}
+                            {product.stock <= 0 ? 'Indisponível' : wasAdded ? 'Adicionado!' : 'Adicionar ao carrinho'}
+                        </Button>
+                        <Button variant="outline" size="lg" className="h-10" asChild>
+                            <Link href={`/products/${product.slug}`}>Detalhes</Link>
+                        </Button>
+                    </>
                 ) : (
-                    <div className="mt-4">
-                        <Link
-                            href={`/products/${product.slug}`}
-                            className="inline-flex min-h-11 w-full items-center justify-center rounded-xl border border-zinc-200 px-4 py-2 text-sm font-medium text-zinc-800 transition hover:bg-zinc-50 dark:border-zinc-700 dark:text-zinc-100 dark:hover:bg-zinc-800"
-                        >
-                            Ver produto →
+                    <Button variant="outline" size="lg" className="h-10 w-full" asChild>
+                        <Link href={`/products/${product.slug}`}>
+                            Ver produto
+                            <ArrowRightIcon data-icon="inline-end" />
                         </Link>
-                    </div>
+                    </Button>
                 )}
-            </div>
-        </article>
+            </CardFooter>
+        </Card>
     );
 }

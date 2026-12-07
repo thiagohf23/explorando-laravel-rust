@@ -1,6 +1,13 @@
 import { Head, Link, useForm } from '@inertiajs/react';
+import { LogInIcon, ShieldCheckIcon, UserIcon } from 'lucide-react';
 
-import StoreLayout from '../../layouts/StoreLayout';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Field, FieldError, FieldGroup, FieldLabel, FieldSeparator } from '@/components/ui/field';
+import { Input } from '@/components/ui/input';
+import { Spinner } from '@/components/ui/spinner';
+import StoreLayout from '@/layouts/StoreLayout';
 
 export default function Login() {
     const { data, setData, post, processing, errors } = useForm({
@@ -18,93 +25,116 @@ export default function Login() {
         <StoreLayout>
             <Head title="Entrar — LojaRust" />
 
-            <div className="mx-auto max-w-md rounded-2xl border border-zinc-200 bg-white p-8 shadow-xs dark:border-zinc-800 dark:bg-zinc-900">
-                <h1 className="text-2xl font-semibold text-zinc-950 dark:text-white">Entrar na conta</h1>
-                <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
-                    Acesse seus endereços salvos, finalize pedidos ou gerencie a loja.
-                </p>
+            <Card className="mx-auto max-w-md shadow-xs">
+                <CardHeader>
+                    <CardTitle className="text-2xl font-semibold tracking-tight">
+                        <h1>Entrar na conta</h1>
+                    </CardTitle>
+                    <CardDescription>
+                        Acesse seus endereços salvos, finalize pedidos ou gerencie a loja.
+                    </CardDescription>
+                </CardHeader>
 
-                <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2">
-                    <button
-                        type="button"
-                        onClick={() =>
-                            setData({
-                                email: 'cliente@lojarust.com.br',
-                                password: 'password',
-                                remember: true,
-                            })
-                        }
-                        className="cursor-pointer rounded-lg border border-dashed border-zinc-300 bg-zinc-50 px-3 py-2 text-xs font-medium text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-200 dark:hover:bg-zinc-800"
-                    >
-                        Cliente Demo
-                    </button>
-                    <button
-                        type="button"
-                        onClick={() =>
-                            setData({
-                                email: 'admin@lojarust.com.br',
-                                password: 'password',
-                                remember: true,
-                            })
-                        }
-                        className="cursor-pointer rounded-lg border border-dashed border-red-300 bg-red-50/70 px-3 py-2 text-xs font-semibold text-[#F53003] hover:bg-red-100/70 dark:border-red-900 dark:bg-red-950/40 dark:text-red-300 dark:hover:bg-red-900/40"
-                    >
-                        Admin Demo
-                    </button>
-                </div>
-
-                <form onSubmit={submit} className="mt-5 space-y-4">
-                    <div>
-                        <label className="mb-1 block text-xs font-medium text-zinc-700 dark:text-zinc-300">
-                            E-mail
-                        </label>
-                        <input
-                            type="email"
-                            value={data.email}
-                            onChange={(e) => setData('email', e.target.value)}
-                            className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm focus:border-zinc-900 focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-white"
-                        />
-                        {errors.email && <p className="mt-1 text-xs text-red-600 dark:text-red-400">{errors.email}</p>}
+                <CardContent className="flex flex-col gap-5">
+                    <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                        <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            onClick={() =>
+                                setData({
+                                    email: 'cliente@lojarust.com.br',
+                                    password: 'password',
+                                    remember: true,
+                                })
+                            }
+                        >
+                            <UserIcon data-icon="inline-start" />
+                            Cliente Demo
+                        </Button>
+                        <Button
+                            type="button"
+                            variant="secondary"
+                            size="sm"
+                            className="border border-brand/25 bg-brand/10 text-brand hover:bg-brand/15"
+                            onClick={() =>
+                                setData({
+                                    email: 'admin@lojarust.com.br',
+                                    password: 'password',
+                                    remember: true,
+                                })
+                            }
+                        >
+                            <ShieldCheckIcon data-icon="inline-start" />
+                            Admin Demo
+                        </Button>
                     </div>
 
-                    <div>
-                        <label className="mb-1 block text-xs font-medium text-zinc-700 dark:text-zinc-300">Senha</label>
-                        <input
-                            type="password"
-                            value={data.password}
-                            onChange={(e) => setData('password', e.target.value)}
-                            className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm focus:border-zinc-900 focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-white"
-                        />
-                        {errors.password && (
-                            <p className="mt-1 text-xs text-red-600 dark:text-red-400">{errors.password}</p>
-                        )}
-                    </div>
+                    <FieldSeparator>ou entre com seu e-mail</FieldSeparator>
 
-                    <label className="inline-flex items-center gap-2 text-xs text-zinc-600 dark:text-zinc-400">
-                        <input
-                            type="checkbox"
-                            checked={data.remember}
-                            onChange={(e) => setData('remember', e.target.checked)}
-                        />
-                        Manter conectado
-                    </label>
+                    <form onSubmit={submit}>
+                        <FieldGroup className="gap-4">
+                            <Field data-invalid={Boolean(errors.email) || undefined}>
+                                <FieldLabel htmlFor="login-email">E-mail</FieldLabel>
+                                <Input
+                                    id="login-email"
+                                    type="email"
+                                    value={data.email}
+                                    onChange={(e) => setData('email', e.target.value)}
+                                    aria-invalid={Boolean(errors.email) || undefined}
+                                    placeholder="voce@exemplo.com.br"
+                                />
+                                <FieldError>{errors.email}</FieldError>
+                            </Field>
 
-                    <button
-                        type="submit"
-                        disabled={processing}
-                        className="w-full cursor-pointer rounded-xl bg-zinc-900 px-4 py-2.5 text-sm font-medium text-white hover:bg-zinc-800 disabled:opacity-50 dark:bg-[#F53003] dark:hover:bg-[#d92a02]"
-                    >
-                        {processing ? 'Entrando...' : 'Entrar'}
-                    </button>
-                </form>
+                            <Field data-invalid={Boolean(errors.password) || undefined}>
+                                <FieldLabel htmlFor="login-password">Senha</FieldLabel>
+                                <Input
+                                    id="login-password"
+                                    type="password"
+                                    value={data.password}
+                                    onChange={(e) => setData('password', e.target.value)}
+                                    aria-invalid={Boolean(errors.password) || undefined}
+                                    placeholder="••••••••"
+                                />
+                                <FieldError>{errors.password}</FieldError>
+                            </Field>
 
-                <p className="mt-5 text-center text-xs text-zinc-600 dark:text-zinc-400">
-                    Ainda não tem conta?{' '}
-                    <Link href="/register" className="font-semibold text-zinc-950 underline dark:text-white">
-                        Criar conta
-                    </Link>
-                </p>
-            </div>
+                            <Field orientation="horizontal">
+                                <Checkbox
+                                    id="login-remember"
+                                    checked={data.remember}
+                                    onCheckedChange={(checked) => setData('remember', Boolean(checked))}
+                                />
+                                <FieldLabel
+                                    htmlFor="login-remember"
+                                    className="text-xs font-normal text-muted-foreground"
+                                >
+                                    Manter conectado
+                                </FieldLabel>
+                            </Field>
+
+                            <Button type="submit" disabled={processing} className="w-full" size="lg">
+                                {processing ? (
+                                    <Spinner data-icon="inline-start" />
+                                ) : (
+                                    <LogInIcon data-icon="inline-start" />
+                                )}
+                                {processing ? 'Entrando...' : 'Entrar'}
+                            </Button>
+                        </FieldGroup>
+                    </form>
+                </CardContent>
+
+                <CardFooter className="justify-center text-xs text-muted-foreground">
+                    <span>
+                        Ainda não tem conta?{' '}
+                        <Link href="/register" className="font-semibold text-foreground underline underline-offset-4">
+                            Criar conta
+                        </Link>
+                    </span>
+                </CardFooter>
+            </Card>
         </StoreLayout>
     );
 }

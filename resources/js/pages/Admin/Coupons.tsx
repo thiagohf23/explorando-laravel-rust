@@ -1,9 +1,18 @@
 import { Head, router, useForm } from '@inertiajs/react';
+import { EyeIcon, EyeOffIcon, PauseIcon, PlayIcon, PlusIcon, TicketPercentIcon, Trash2Icon } from 'lucide-react';
 
-import AdminNav from '../../components/AdminNav';
-import StoreLayout from '../../layouts/StoreLayout';
-import { couponBenefitLabel, formatBRL } from '../../lib/format';
-import type { Coupon } from '../../types/store';
+import AdminNav from '@/components/AdminNav';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
+import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field';
+import { Input } from '@/components/ui/input';
+import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Spinner } from '@/components/ui/spinner';
+import { Switch } from '@/components/ui/switch';
+import StoreLayout from '@/layouts/StoreLayout';
+import { couponBenefitLabel, formatBRL } from '@/lib/format';
+import type { Coupon } from '@/types/store';
 
 interface Props {
     coupons: Coupon[];
@@ -54,196 +63,205 @@ export default function AdminCoupons({ coupons }: Props) {
         router.delete(`/admin/coupons/${couponId}`, { preserveScroll: true });
     }
 
-    const inputClass =
-        'w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 focus:border-zinc-900 focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100';
-
     return (
         <StoreLayout>
             <Head title="Cupons Admin — LojaRust" />
 
             <div className="mb-4">
-                <h1 className="text-2xl font-semibold tracking-tight text-zinc-950 dark:text-white">
-                    Cupons & Banners Promocionais
-                </h1>
-                <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
+                <h1 className="text-2xl font-semibold tracking-tight text-foreground">Cupons & Banners Promocionais</h1>
+                <p className="mt-1 text-sm text-muted-foreground">
                     Crie cupons percentuais, em valor fixo ou frete grátis e escolha quais aparecem nos banners da loja.
                 </p>
             </div>
 
             <AdminNav />
 
-            <section className="mb-8 rounded-2xl border border-zinc-200 bg-white p-6 shadow-xs dark:border-zinc-800 dark:bg-zinc-900">
-                <h2 className="mb-4 text-base font-semibold text-zinc-950 dark:text-white">Criar Cupom</h2>
+            <Card className="mb-8 shadow-xs">
+                <CardHeader>
+                    <CardTitle className="flex items-center gap-2 text-base">
+                        <TicketPercentIcon className="size-4 text-brand" />
+                        Criar Cupom
+                    </CardTitle>
+                    <CardDescription>Configure regras de desconto, validade e exibição nos banners.</CardDescription>
+                </CardHeader>
 
-                <form onSubmit={submitCreate} className="grid grid-cols-1 gap-4 sm:grid-cols-6">
-                    <div className="sm:col-span-2">
-                        <label className="mb-1 block text-xs font-medium text-zinc-700 dark:text-zinc-300">
-                            Código
-                        </label>
-                        <input
-                            type="text"
-                            value={createForm.data.code}
-                            onChange={(e) => createForm.setData('code', e.target.value.toUpperCase())}
-                            placeholder="NATAL20"
-                            className={`${inputClass} font-mono uppercase`}
-                        />
-                        {createForm.errors.code && (
-                            <p className="mt-1 text-xs text-red-600 dark:text-red-400">{createForm.errors.code}</p>
-                        )}
-                    </div>
-
-                    <div className="sm:col-span-4">
-                        <label className="mb-1 block text-xs font-medium text-zinc-700 dark:text-zinc-300">
-                            Título do banner
-                        </label>
-                        <input
-                            type="text"
-                            value={createForm.data.title}
-                            onChange={(e) => createForm.setData('title', e.target.value)}
-                            placeholder="Natal Antecipado 20% OFF"
-                            className={inputClass}
-                        />
-                        {createForm.errors.title && (
-                            <p className="mt-1 text-xs text-red-600 dark:text-red-400">{createForm.errors.title}</p>
-                        )}
-                    </div>
-
-                    <div className="sm:col-span-2">
-                        <label className="mb-1 block text-xs font-medium text-zinc-700 dark:text-zinc-300">Tipo</label>
-                        <select
-                            value={createForm.data.discount_type}
-                            onChange={(e) => createForm.setData('discount_type', e.target.value)}
-                            className={inputClass}
-                        >
-                            <option value="percentage">Percentual (%)</option>
-                            <option value="fixed">Valor fixo (R$)</option>
-                            <option value="free_shipping">Frete grátis</option>
-                        </select>
-                    </div>
-
-                    <div className="sm:col-span-2">
-                        <label className="mb-1 block text-xs font-medium text-zinc-700 dark:text-zinc-300">Valor</label>
-                        <input
-                            type="text"
-                            value={createForm.data.discount_value}
-                            onChange={(e) => createForm.setData('discount_value', e.target.value)}
-                            placeholder="15 ou 50.00"
-                            className={inputClass}
-                        />
-                        {createForm.errors.discount_value && (
-                            <p className="mt-1 text-xs text-red-600 dark:text-red-400">
-                                {createForm.errors.discount_value}
-                            </p>
-                        )}
-                    </div>
-
-                    <div className="sm:col-span-1">
-                        <label className="mb-1 block text-xs font-medium text-zinc-700 dark:text-zinc-300">
-                            Mínimo (R$)
-                        </label>
-                        <input
-                            type="text"
-                            value={createForm.data.min_subtotal}
-                            onChange={(e) => createForm.setData('min_subtotal', e.target.value)}
-                            placeholder="200.00"
-                            className={inputClass}
-                        />
-                    </div>
-
-                    <div className="sm:col-span-1">
-                        <label className="mb-1 block text-xs font-medium text-zinc-700 dark:text-zinc-300">
-                            Limite usos
-                        </label>
-                        <input
-                            type="number"
-                            value={createForm.data.max_uses}
-                            onChange={(e) => createForm.setData('max_uses', e.target.value)}
-                            placeholder="Ilimitado"
-                            className={inputClass}
-                        />
-                    </div>
-
-                    <div className="sm:col-span-4">
-                        <label className="mb-1 block text-xs font-medium text-zinc-700 dark:text-zinc-300">
-                            Descrição
-                        </label>
-                        <input
-                            type="text"
-                            value={createForm.data.description}
-                            onChange={(e) => createForm.setData('description', e.target.value)}
-                            placeholder="Válido para todo o catálogo de Natal."
-                            className={inputClass}
-                        />
-                    </div>
-
-                    <div className="sm:col-span-2">
-                        <label className="mb-1 block text-xs font-medium text-zinc-700 dark:text-zinc-300">
-                            Validade (opcional)
-                        </label>
-                        <input
-                            type="date"
-                            value={createForm.data.expires_at}
-                            onChange={(e) => createForm.setData('expires_at', e.target.value)}
-                            className={inputClass}
-                        />
-                        {createForm.errors.expires_at && (
-                            <p className="mt-1 text-xs text-red-600 dark:text-red-400">
-                                {createForm.errors.expires_at}
-                            </p>
-                        )}
-                    </div>
-
-                    <div className="flex flex-wrap items-center justify-between gap-4 sm:col-span-6">
-                        <div className="flex gap-5 text-sm text-zinc-700 dark:text-zinc-300">
-                            <label className="inline-flex items-center gap-2">
-                                <input
-                                    type="checkbox"
-                                    checked={createForm.data.show_banner}
-                                    onChange={(e) => createForm.setData('show_banner', e.target.checked)}
+                <CardContent>
+                    <form onSubmit={submitCreate}>
+                        <FieldGroup className="grid grid-cols-1 gap-4 sm:grid-cols-6">
+                            <Field
+                                className="sm:col-span-2"
+                                data-invalid={Boolean(createForm.errors.code) || undefined}
+                            >
+                                <FieldLabel htmlFor="create-coupon-code">Código</FieldLabel>
+                                <Input
+                                    id="create-coupon-code"
+                                    type="text"
+                                    value={createForm.data.code}
+                                    onChange={(e) => createForm.setData('code', e.target.value.toUpperCase())}
+                                    placeholder="NATAL20"
+                                    className="font-mono uppercase"
+                                    aria-invalid={Boolean(createForm.errors.code) || undefined}
                                 />
-                                Exibir nos banners da loja
-                            </label>
-                            <label className="inline-flex items-center gap-2">
-                                <input
-                                    type="checkbox"
-                                    checked={createForm.data.is_active}
-                                    onChange={(e) => createForm.setData('is_active', e.target.checked)}
-                                />
-                                Cupom ativo
-                            </label>
-                        </div>
+                                <FieldError>{createForm.errors.code}</FieldError>
+                            </Field>
 
-                        <button
-                            type="submit"
-                            disabled={createForm.processing}
-                            className="cursor-pointer rounded-xl bg-zinc-900 px-5 py-2.5 text-sm font-medium text-white hover:bg-zinc-800 disabled:opacity-50 dark:bg-[#F53003] dark:hover:bg-[#d92a02]"
-                        >
-                            {createForm.processing ? 'Criando...' : 'Criar cupom'}
-                        </button>
-                    </div>
-                </form>
-            </section>
+                            <Field
+                                className="sm:col-span-4"
+                                data-invalid={Boolean(createForm.errors.title) || undefined}
+                            >
+                                <FieldLabel htmlFor="create-coupon-title">Título do banner</FieldLabel>
+                                <Input
+                                    id="create-coupon-title"
+                                    type="text"
+                                    value={createForm.data.title}
+                                    onChange={(e) => createForm.setData('title', e.target.value)}
+                                    placeholder="Natal Antecipado 20% OFF"
+                                    aria-invalid={Boolean(createForm.errors.title) || undefined}
+                                />
+                                <FieldError>{createForm.errors.title}</FieldError>
+                            </Field>
+
+                            <Field className="sm:col-span-2">
+                                <FieldLabel htmlFor="create-coupon-type">Tipo</FieldLabel>
+                                <Select
+                                    value={createForm.data.discount_type}
+                                    onValueChange={(value) => createForm.setData('discount_type', value)}
+                                >
+                                    <SelectTrigger id="create-coupon-type" className="w-full">
+                                        <SelectValue />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectGroup>
+                                            <SelectItem value="percentage">Percentual (%)</SelectItem>
+                                            <SelectItem value="fixed">Valor fixo (R$)</SelectItem>
+                                            <SelectItem value="free_shipping">Frete grátis</SelectItem>
+                                        </SelectGroup>
+                                    </SelectContent>
+                                </Select>
+                            </Field>
+
+                            <Field
+                                className="sm:col-span-2"
+                                data-invalid={Boolean(createForm.errors.discount_value) || undefined}
+                            >
+                                <FieldLabel htmlFor="create-coupon-value">Valor</FieldLabel>
+                                <Input
+                                    id="create-coupon-value"
+                                    type="text"
+                                    value={createForm.data.discount_value}
+                                    onChange={(e) => createForm.setData('discount_value', e.target.value)}
+                                    placeholder="15 ou 50.00"
+                                    aria-invalid={Boolean(createForm.errors.discount_value) || undefined}
+                                />
+                                <FieldError>{createForm.errors.discount_value}</FieldError>
+                            </Field>
+
+                            <Field className="sm:col-span-1">
+                                <FieldLabel htmlFor="create-coupon-min">Mínimo (R$)</FieldLabel>
+                                <Input
+                                    id="create-coupon-min"
+                                    type="text"
+                                    value={createForm.data.min_subtotal}
+                                    onChange={(e) => createForm.setData('min_subtotal', e.target.value)}
+                                    placeholder="200.00"
+                                />
+                            </Field>
+
+                            <Field className="sm:col-span-1">
+                                <FieldLabel htmlFor="create-coupon-max">Limite usos</FieldLabel>
+                                <Input
+                                    id="create-coupon-max"
+                                    type="number"
+                                    value={createForm.data.max_uses}
+                                    onChange={(e) => createForm.setData('max_uses', e.target.value)}
+                                    placeholder="Ilimitado"
+                                />
+                            </Field>
+
+                            <Field className="sm:col-span-4">
+                                <FieldLabel htmlFor="create-coupon-desc">Descrição</FieldLabel>
+                                <Input
+                                    id="create-coupon-desc"
+                                    type="text"
+                                    value={createForm.data.description}
+                                    onChange={(e) => createForm.setData('description', e.target.value)}
+                                    placeholder="Válido para todo o catálogo de Natal."
+                                />
+                            </Field>
+
+                            <Field
+                                className="sm:col-span-2"
+                                data-invalid={Boolean(createForm.errors.expires_at) || undefined}
+                            >
+                                <FieldLabel htmlFor="create-coupon-expires">Validade (opcional)</FieldLabel>
+                                <Input
+                                    id="create-coupon-expires"
+                                    type="date"
+                                    value={createForm.data.expires_at}
+                                    onChange={(e) => createForm.setData('expires_at', e.target.value)}
+                                    aria-invalid={Boolean(createForm.errors.expires_at) || undefined}
+                                />
+                                <FieldError>{createForm.errors.expires_at}</FieldError>
+                            </Field>
+
+                            <div className="flex flex-wrap items-center justify-between gap-4 sm:col-span-6">
+                                <div className="flex flex-wrap gap-6">
+                                    <Field orientation="horizontal" className="w-auto">
+                                        <Switch
+                                            id="create-coupon-banner"
+                                            checked={createForm.data.show_banner}
+                                            onCheckedChange={(checked) => createForm.setData('show_banner', checked)}
+                                        />
+                                        <FieldLabel htmlFor="create-coupon-banner" className="font-normal">
+                                            Exibir nos banners da loja
+                                        </FieldLabel>
+                                    </Field>
+                                    <Field orientation="horizontal" className="w-auto">
+                                        <Switch
+                                            id="create-coupon-active"
+                                            checked={createForm.data.is_active}
+                                            onCheckedChange={(checked) => createForm.setData('is_active', checked)}
+                                        />
+                                        <FieldLabel htmlFor="create-coupon-active" className="font-normal">
+                                            Cupom ativo
+                                        </FieldLabel>
+                                    </Field>
+                                </div>
+
+                                <Button
+                                    type="submit"
+                                    disabled={createForm.processing}
+                                    className="bg-brand text-brand-foreground hover:bg-brand/90"
+                                >
+                                    {createForm.processing ? (
+                                        <Spinner data-icon="inline-start" />
+                                    ) : (
+                                        <PlusIcon data-icon="inline-start" />
+                                    )}
+                                    {createForm.processing ? 'Criando...' : 'Criar cupom'}
+                                </Button>
+                            </div>
+                        </FieldGroup>
+                    </form>
+                </CardContent>
+            </Card>
 
             <section className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 {coupons.map((coupon) => (
-                    <div
-                        key={coupon.id}
-                        className="flex flex-col justify-between rounded-2xl border border-zinc-200 bg-white p-5 shadow-xs dark:border-zinc-800 dark:bg-zinc-900"
-                    >
-                        <div>
+                    <Card key={coupon.id} className="justify-between shadow-xs">
+                        <CardHeader>
                             <div className="flex items-center justify-between gap-2">
-                                <span className="rounded-lg bg-zinc-100 px-2.5 py-1 font-mono text-sm font-bold text-zinc-900 dark:bg-zinc-800 dark:text-white">
+                                <Badge variant="secondary" className="px-2.5 py-1 font-mono text-sm font-bold">
                                     {coupon.code}
-                                </span>
-                                <span className="rounded-full bg-[#F53003] px-2.5 py-0.5 text-xs font-semibold text-white">
-                                    {couponBenefitLabel(coupon)}
-                                </span>
+                                </Badge>
+                                <Badge className="bg-brand text-brand-foreground">{couponBenefitLabel(coupon)}</Badge>
                             </div>
-                            <h3 className="mt-3 text-base font-semibold text-zinc-950 dark:text-white">
-                                {coupon.title}
-                            </h3>
-                            <p className="mt-1 text-xs text-zinc-600 dark:text-zinc-400">{coupon.description}</p>
-                            <p className="mt-2 text-xs text-zinc-500 dark:text-zinc-400">
+                            <CardTitle className="pt-2 text-base">{coupon.title}</CardTitle>
+                            <CardDescription className="text-xs">{coupon.description}</CardDescription>
+                        </CardHeader>
+
+                        <CardContent>
+                            <p className="text-xs text-muted-foreground">
                                 Usos: {coupon.used_count}
                                 {coupon.max_uses ? ` / ${coupon.max_uses}` : ' (ilimitado)'}
                                 {coupon.min_subtotal ? ` · Mínimo ${formatBRL(coupon.min_subtotal)}` : ''}
@@ -251,43 +269,54 @@ export default function AdminCoupons({ coupons }: Props) {
                                     ? ` · Expira em ${new Date(coupon.expires_at).toLocaleDateString('pt-BR')}`
                                     : ''}
                             </p>
-                        </div>
+                        </CardContent>
 
-                        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-zinc-100 pt-3 text-xs dark:border-zinc-800">
-                            <div className="flex gap-2">
-                                <button
+                        <CardFooter className="flex-wrap justify-between gap-2">
+                            <div className="flex flex-wrap gap-2">
+                                <Button
                                     type="button"
+                                    size="xs"
+                                    variant={coupon.show_banner ? 'secondary' : 'outline'}
+                                    className={
+                                        coupon.show_banner ? 'bg-success/15 text-success hover:bg-success/25' : ''
+                                    }
                                     onClick={() => toggleCoupon(coupon, { show_banner: !coupon.show_banner })}
-                                    className={`cursor-pointer rounded-lg px-2.5 py-1 font-medium ${
-                                        coupon.show_banner
-                                            ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300'
-                                            : 'bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400'
-                                    }`}
                                 >
-                                    {coupon.show_banner ? 'No banner ✓' : 'Oculto do banner'}
-                                </button>
-                                <button
+                                    {coupon.show_banner ? (
+                                        <EyeIcon data-icon="inline-start" />
+                                    ) : (
+                                        <EyeOffIcon data-icon="inline-start" />
+                                    )}
+                                    {coupon.show_banner ? 'No banner' : 'Oculto do banner'}
+                                </Button>
+
+                                <Button
                                     type="button"
+                                    size="xs"
+                                    variant={coupon.is_active ? 'default' : 'outline'}
                                     onClick={() => toggleCoupon(coupon, { is_active: !coupon.is_active })}
-                                    className={`cursor-pointer rounded-lg px-2.5 py-1 font-medium ${
-                                        coupon.is_active
-                                            ? 'bg-zinc-900 text-white dark:bg-white dark:text-zinc-950'
-                                            : 'bg-zinc-200 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400'
-                                    }`}
                                 >
+                                    {coupon.is_active ? (
+                                        <PlayIcon data-icon="inline-start" />
+                                    ) : (
+                                        <PauseIcon data-icon="inline-start" />
+                                    )}
                                     {coupon.is_active ? 'Ativo' : 'Pausado'}
-                                </button>
+                                </Button>
                             </div>
 
-                            <button
+                            <Button
                                 type="button"
+                                variant="ghost"
+                                size="xs"
+                                className="text-destructive hover:text-destructive"
                                 onClick={() => removeCoupon(coupon.id)}
-                                className="cursor-pointer font-semibold text-red-600 hover:underline dark:text-red-400"
                             >
+                                <Trash2Icon data-icon="inline-start" />
                                 Excluir
-                            </button>
-                        </div>
-                    </div>
+                            </Button>
+                        </CardFooter>
+                    </Card>
                 ))}
             </section>
         </StoreLayout>

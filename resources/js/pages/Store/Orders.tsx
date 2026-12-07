@@ -1,8 +1,13 @@
 import { Head, Link } from '@inertiajs/react';
+import { ArrowLeftIcon, ArrowRightIcon, PackageIcon, TagIcon, TruckIcon } from 'lucide-react';
 
-import StoreLayout from '../../layouts/StoreLayout';
-import { formatBRL, orderStatusLabel, paymentMethodLabel } from '../../lib/format';
-import type { Order } from '../../types/store';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
+import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty';
+import StoreLayout from '@/layouts/StoreLayout';
+import { formatBRL, orderStatusLabel, paymentMethodLabel } from '@/lib/format';
+import type { Order } from '@/types/store';
 
 interface Props {
     orders: Order[];
@@ -13,82 +18,86 @@ export default function Orders({ orders }: Props) {
         <StoreLayout>
             <Head title="Meus Pedidos — LojaRust" />
 
-            <div className="mb-6 flex items-center justify-between">
+            <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
                 <div>
-                    <h1 className="text-2xl font-semibold tracking-tight text-zinc-950 dark:text-white">
-                        Meus Pedidos
-                    </h1>
-                    <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
+                    <h1 className="text-2xl font-semibold tracking-tight text-foreground">Meus Pedidos</h1>
+                    <p className="mt-1 text-sm text-muted-foreground">
                         Acompanhe pedidos confirmados, rastreamento e detalhes de entrega.
                     </p>
                 </div>
-                <Link
-                    href="/"
-                    className="text-sm font-medium text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white"
-                >
-                    Voltar à vitrine
-                </Link>
+                <Button variant="ghost" size="sm" asChild>
+                    <Link href="/">
+                        <ArrowLeftIcon data-icon="inline-start" />
+                        Voltar à vitrine
+                    </Link>
+                </Button>
             </div>
 
             {orders.length === 0 ? (
-                <div className="rounded-2xl border border-zinc-200 bg-white p-12 text-center shadow-xs dark:border-zinc-800 dark:bg-zinc-900">
-                    <p className="text-base font-medium text-zinc-800 dark:text-zinc-100">
-                        Nenhum pedido realizado ainda.
-                    </p>
-                    <Link
-                        href="/"
-                        className="mt-4 inline-block rounded-xl bg-zinc-900 px-5 py-2.5 text-sm font-medium text-white dark:bg-[#F53003]"
-                    >
-                        Explorar produtos
-                    </Link>
-                </div>
+                <Empty className="border bg-card py-12 shadow-xs">
+                    <EmptyHeader>
+                        <EmptyMedia variant="icon">
+                            <PackageIcon />
+                        </EmptyMedia>
+                        <EmptyTitle>Nenhum pedido realizado ainda</EmptyTitle>
+                        <EmptyDescription>
+                            Quando você finalizar sua compra, o acompanhamento aparecerá aqui.
+                        </EmptyDescription>
+                    </EmptyHeader>
+                    <EmptyContent>
+                        <Button asChild size="lg" className="bg-brand text-brand-foreground hover:bg-brand/90">
+                            <Link href="/">Explorar produtos</Link>
+                        </Button>
+                    </EmptyContent>
+                </Empty>
             ) : (
-                <div className="space-y-4">
+                <div className="flex flex-col gap-4">
                     {orders.map((order) => (
-                        <div
-                            key={order.id}
-                            className="flex flex-col justify-between gap-4 rounded-2xl border border-zinc-200 bg-white p-6 shadow-xs sm:flex-row sm:items-center dark:border-zinc-800 dark:bg-zinc-900"
-                        >
-                            <div>
-                                <div className="flex flex-wrap items-center gap-2.5">
-                                    <span className="text-base font-semibold text-zinc-950 dark:text-white">
-                                        {order.order_number}
-                                    </span>
-                                    <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-medium text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">
-                                        {orderStatusLabel(order.status)}
-                                    </span>
-                                    {order.coupon_code && (
-                                        <span className="rounded bg-orange-50 px-2 py-0.5 font-mono text-xs font-semibold text-[#F53003] dark:bg-red-950/50 dark:text-red-300">
-                                            Cupom {order.coupon_code}
+                        <Card key={order.id} className="shadow-xs">
+                            <CardContent className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+                                <div className="flex flex-col gap-1.5">
+                                    <div className="flex flex-wrap items-center gap-2">
+                                        <span className="text-base font-semibold text-foreground">
+                                            {order.order_number}
                                         </span>
-                                    )}
-                                    {order.tracking_code && (
-                                        <span className="rounded bg-zinc-100 px-2 py-0.5 font-mono text-xs text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">
-                                            {order.tracking_code}
-                                        </span>
-                                    )}
+                                        <Badge className="bg-success/15 text-success">
+                                            {orderStatusLabel(order.status)}
+                                        </Badge>
+                                        {order.coupon_code && (
+                                            <Badge variant="outline" className="border-brand/30 font-mono text-brand">
+                                                <TagIcon data-icon="inline-start" />
+                                                Cupom {order.coupon_code}
+                                            </Badge>
+                                        )}
+                                        {order.tracking_code && (
+                                            <Badge variant="secondary" className="font-mono">
+                                                <TruckIcon data-icon="inline-start" />
+                                                {order.tracking_code}
+                                            </Badge>
+                                        )}
+                                    </div>
+                                    <p className="text-xs text-muted-foreground">
+                                        {order.shipping_label} ({order.shipping_days}d úteis) ·{' '}
+                                        {paymentMethodLabel(order.payment_method)} · CEP {order.shipping_cep}
+                                    </p>
+                                    <p className="text-xs text-muted-foreground">
+                                        {order.items?.length ?? 0} item(ns) · Destinatário: {order.recipient_name}
+                                    </p>
                                 </div>
-                                <p className="mt-1.5 text-xs text-zinc-600 dark:text-zinc-400">
-                                    {order.shipping_label} ({order.shipping_days}d úteis) ·{' '}
-                                    {paymentMethodLabel(order.payment_method)} · CEP {order.shipping_cep}
-                                </p>
-                                <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
-                                    {order.items?.length ?? 0} item(ns) · Destinatário: {order.recipient_name}
-                                </p>
-                            </div>
 
-                            <div className="flex items-center justify-between gap-4 sm:justify-end">
-                                <span className="text-lg font-semibold text-zinc-950 dark:text-white">
-                                    {formatBRL(order.total)}
-                                </span>
-                                <Link
-                                    href={`/orders/${order.id}`}
-                                    className="rounded-xl border border-zinc-300 px-4 py-2 text-sm font-medium text-zinc-800 hover:bg-zinc-50 dark:border-zinc-700 dark:text-zinc-100 dark:hover:bg-zinc-800"
-                                >
-                                    Ver detalhes
-                                </Link>
-                            </div>
-                        </div>
+                                <div className="flex items-center justify-between gap-4 sm:justify-end">
+                                    <span className="text-lg font-semibold text-foreground tabular-nums">
+                                        {formatBRL(order.total)}
+                                    </span>
+                                    <Button variant="outline" size="sm" asChild>
+                                        <Link href={`/orders/${order.id}`}>
+                                            Ver detalhes
+                                            <ArrowRightIcon data-icon="inline-end" />
+                                        </Link>
+                                    </Button>
+                                </div>
+                            </CardContent>
+                        </Card>
                     ))}
                 </div>
             )}

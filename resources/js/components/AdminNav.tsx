@@ -1,45 +1,58 @@
 import { Link, usePage } from '@inertiajs/react';
+import {
+    ClipboardListIcon,
+    ExternalLinkIcon,
+    FolderTreeIcon,
+    LayoutDashboardIcon,
+    PackageIcon,
+    SparklesIcon,
+    TagIcon,
+    TicketPercentIcon,
+} from 'lucide-react';
+
+import { Button } from '@/components/ui/button';
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
 export default function AdminNav() {
     const pathname = (usePage().url.split('?')[0] || '/admin').trim();
 
     const tabs = [
-        { href: '/admin', label: 'Visão Geral', exact: true },
-        { href: '/admin/products', label: 'Produtos', exact: false },
-        { href: '/admin/categories', label: 'Categorias', exact: false },
-        { href: '/admin/badges', label: 'Badges', exact: false },
-        { href: '/admin/orders', label: 'Pedidos', exact: false },
-        { href: '/admin/coupons', label: 'Cupons & Banners', exact: false },
-        { href: '/admin/appearance', label: 'Vitrine & Natal', exact: false },
+        { href: '/admin', label: 'Visão Geral', exact: true, icon: LayoutDashboardIcon },
+        { href: '/admin/products', label: 'Produtos', exact: false, icon: PackageIcon },
+        { href: '/admin/categories', label: 'Categorias', exact: false, icon: FolderTreeIcon },
+        { href: '/admin/badges', label: 'Badges', exact: false, icon: TagIcon },
+        { href: '/admin/orders', label: 'Pedidos', exact: false, icon: ClipboardListIcon },
+        { href: '/admin/coupons', label: 'Cupons & Banners', exact: false, icon: TicketPercentIcon },
+        { href: '/admin/appearance', label: 'Vitrine & Natal', exact: false, icon: SparklesIcon },
     ];
 
-    return (
-        <div className="mb-6 flex flex-wrap items-center justify-between gap-4 border-b border-zinc-200 pb-4 dark:border-zinc-800">
-            <div className="no-scrollbar flex flex-nowrap gap-2 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible">
-                {tabs.map((tab) => {
-                    const active = tab.exact ? pathname === tab.href : pathname.startsWith(tab.href);
-                    return (
-                        <Link
-                            key={tab.href}
-                            href={tab.href}
-                            className={`shrink-0 rounded-xl px-3.5 py-2 text-xs font-medium transition sm:text-sm ${
-                                active
-                                    ? 'bg-zinc-900 text-white dark:bg-[#F53003] dark:text-white'
-                                    : 'bg-white text-zinc-700 ring-1 ring-zinc-200 hover:bg-zinc-50 dark:bg-zinc-900 dark:text-zinc-300 dark:ring-zinc-800 dark:hover:bg-zinc-800'
-                            }`}
-                        >
-                            {tab.label}
-                        </Link>
-                    );
-                })}
-            </div>
+    const activeHref =
+        tabs.find((tab) => (tab.exact ? pathname === tab.href : pathname.startsWith(tab.href)))?.href ?? '/admin';
 
-            <Link
-                href="/"
-                className="text-xs font-medium text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white"
-            >
-                Ver vitrine pública →
-            </Link>
+    return (
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-4 border-b pb-4">
+            <Tabs value={activeHref} className="w-full sm:w-auto">
+                <TabsList className="no-scrollbar h-auto max-w-full flex-nowrap justify-start overflow-x-auto p-1 sm:flex-wrap">
+                    {tabs.map((tab) => {
+                        const Icon = tab.icon;
+                        return (
+                            <TabsTrigger key={tab.href} value={tab.href} asChild>
+                                <Link href={tab.href} className="shrink-0">
+                                    <Icon data-icon="inline-start" />
+                                    <span>{tab.label}</span>
+                                </Link>
+                            </TabsTrigger>
+                        );
+                    })}
+                </TabsList>
+            </Tabs>
+
+            <Button variant="ghost" size="sm" asChild>
+                <Link href="/">
+                    <span>Ver vitrine pública</span>
+                    <ExternalLinkIcon data-icon="inline-end" />
+                </Link>
+            </Button>
         </div>
     );
 }

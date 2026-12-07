@@ -1,8 +1,32 @@
 import { Link, router } from '@inertiajs/react';
-import { useEffect, useRef, useState } from 'react';
+import {
+    ChevronRightIcon,
+    DownloadIcon,
+    LogInIcon,
+    LogOutIcon,
+    MapPinIcon,
+    MoonIcon,
+    PackageIcon,
+    ShieldCheckIcon,
+    ShoppingBagIcon,
+    ShoppingCartIcon,
+    StoreIcon,
+    SunIcon,
+    UserIcon,
+    UserPlusIcon,
+} from 'lucide-react';
+import { useEffect, useState } from 'react';
 
-import { usePwaInstall } from '../lib/pwa';
-import type { User } from '../types/store';
+import { Avatar, AvatarBadge, AvatarFallback } from '@/components/ui/avatar';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Field, FieldLabel } from '@/components/ui/field';
+import { Separator } from '@/components/ui/separator';
+import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
+import { Switch } from '@/components/ui/switch';
+import { usePwaInstall } from '@/lib/pwa';
+import { cn } from '@/lib/utils';
+import type { User } from '@/types/store';
 
 interface Props {
     currentUrl: string;
@@ -15,38 +39,18 @@ interface Props {
 
 export default function MobileBottomBar({ currentUrl, cartCount, user, isDark, onToggleTheme, themePreset }: Props) {
     const [accountOpen, setAccountOpen] = useState(false);
-    const [dragOffset, setDragOffset] = useState(0);
-    const dragStartY = useRef<number | null>(null);
     const { canInstall, isStandalone, isIos, promptInstall } = usePwaInstall();
 
     useEffect(() => {
         setAccountOpen(false);
-        setDragOffset(0);
     }, [currentUrl]);
-
-    useEffect(() => {
-        if (!accountOpen) {
-            return;
-        }
-        function handleKeyDown(event: KeyboardEvent) {
-            if (event.key === 'Escape') {
-                setAccountOpen(false);
-            }
-        }
-        window.addEventListener('keydown', handleKeyDown);
-        return () => window.removeEventListener('keydown', handleKeyDown);
-    }, [accountOpen]);
 
     const pathname = currentUrl.split('?')[0] || '/';
     const isHome = pathname === '/' || pathname.startsWith('/products');
     const isCart = pathname === '/cart';
     const isCheckout = pathname === '/checkout';
     const isOrders = pathname.startsWith('/orders');
-    const isAccountRoute =
-        pathname.startsWith('/addresses') ||
-        pathname.startsWith('/admin') ||
-        pathname === '/login' ||
-        pathname === '/register';
+    const isAccountRoute = pathname.startsWith('/addresses') || pathname.startsWith('/admin');
 
     const initials = user?.name
         ? user.name
@@ -57,33 +61,12 @@ export default function MobileBottomBar({ currentUrl, cartCount, user, isDark, o
               .join('')
         : '';
 
-    function handleHandlePointerDown(event: React.PointerEvent<HTMLDivElement>) {
-        dragStartY.current = event.clientY;
-        event.currentTarget.setPointerCapture(event.pointerId);
-    }
-
-    function handleHandlePointerMove(event: React.PointerEvent<HTMLDivElement>) {
-        if (dragStartY.current === null) {
-            return;
-        }
-        const delta = Math.max(0, event.clientY - dragStartY.current);
-        setDragOffset(delta);
-    }
-
-    function handleHandlePointerUp() {
-        if (dragOffset > 72) {
-            setAccountOpen(false);
-        }
-        dragStartY.current = null;
-        setDragOffset(0);
-    }
-
     const centerGradient =
         themePreset === 'natal'
-            ? 'from-[#F53003] via-rose-600 to-emerald-600 shadow-red-600/35'
+            ? 'from-brand via-rose-600 to-emerald-600'
             : themePreset === 'black_friday'
-              ? 'from-amber-500 to-orange-600 shadow-amber-600/35'
-              : 'from-[#F53003] to-orange-600 shadow-red-600/35';
+              ? 'from-amber-500 to-orange-600'
+              : 'from-brand to-orange-600';
 
     return (
         <>
@@ -91,63 +74,39 @@ export default function MobileBottomBar({ currentUrl, cartCount, user, isDark, o
                 aria-label="Navegação mobile"
                 className="pointer-events-none fixed inset-x-0 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 px-3 md:hidden"
             >
-                <div className="pointer-events-auto mx-auto grid max-w-md grid-cols-5 items-end rounded-[28px] border border-zinc-200/85 bg-white/92 px-1.5 py-1.5 shadow-[0_14px_40px_-10px_rgba(0,0,0,0.22)] backdrop-blur-xl dark:border-zinc-700/80 dark:bg-zinc-900/92 dark:shadow-[0_14px_44px_-10px_rgba(0,0,0,0.7)]">
+                <div className="pointer-events-auto mx-auto grid max-w-md grid-cols-5 items-end rounded-[28px] border border-border/90 bg-background/92 px-1.5 py-1.5 shadow-xl backdrop-blur-xl">
                     <Link
                         href="/"
-                        className={`flex min-h-12 touch-manipulation flex-col items-center justify-center gap-0.5 rounded-2xl px-1 py-1 text-[10px] font-semibold transition active:scale-95 ${
-                            isHome
-                                ? 'text-[#F53003] dark:text-red-400'
-                                : 'text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100'
-                        }`}
+                        className={cn(
+                            'flex min-h-12 touch-manipulation flex-col items-center justify-center gap-0.5 rounded-2xl px-1 py-1 text-[10px] font-semibold transition active:scale-95',
+                            isHome ? 'text-brand' : 'text-muted-foreground hover:text-foreground',
+                        )}
                     >
                         <span
-                            className={`flex h-7 w-10 items-center justify-center rounded-full transition ${
-                                isHome ? 'bg-red-50 dark:bg-red-950/60' : ''
-                            }`}
+                            className={cn(
+                                'flex h-7 w-10 items-center justify-center rounded-full transition',
+                                isHome && 'bg-brand/10',
+                            )}
                         >
-                            <svg
-                                viewBox="0 0 24 24"
-                                className="h-5 w-5"
-                                fill={isHome ? 'currentColor' : 'none'}
-                                stroke="currentColor"
-                                strokeWidth={isHome ? '1.6' : '2'}
-                            >
-                                <path
-                                    strokeLinecap="round"
-                                    strokeLinejoin="round"
-                                    d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6h-5v6H4a1 1 0 0 1-1-1v-9.5Z"
-                                />
-                            </svg>
+                            <StoreIcon className="size-5" />
                         </span>
                         <span>Vitrine</span>
                     </Link>
 
                     <Link
                         href="/orders"
-                        className={`flex min-h-12 touch-manipulation flex-col items-center justify-center gap-0.5 rounded-2xl px-1 py-1 text-[10px] font-semibold transition active:scale-95 ${
-                            isOrders
-                                ? 'text-[#F53003] dark:text-red-400'
-                                : 'text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100'
-                        }`}
+                        className={cn(
+                            'flex min-h-12 touch-manipulation flex-col items-center justify-center gap-0.5 rounded-2xl px-1 py-1 text-[10px] font-semibold transition active:scale-95',
+                            isOrders ? 'text-brand' : 'text-muted-foreground hover:text-foreground',
+                        )}
                     >
                         <span
-                            className={`flex h-7 w-10 items-center justify-center rounded-full transition ${
-                                isOrders ? 'bg-red-50 dark:bg-red-950/60' : ''
-                            }`}
+                            className={cn(
+                                'flex h-7 w-10 items-center justify-center rounded-full transition',
+                                isOrders && 'bg-brand/10',
+                            )}
                         >
-                            <svg
-                                viewBox="0 0 24 24"
-                                className="h-5 w-5"
-                                fill="none"
-                                stroke="currentColor"
-                                strokeWidth="2"
-                            >
-                                <path
-                                    strokeLinecap="round"
-                                    strokeLinejoin="round"
-                                    d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2M9 5a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2M9 5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2m-6 7h6m-6 4h4"
-                                />
-                            </svg>
+                            <PackageIcon className="size-5" />
                         </span>
                         <span>Pedidos</span>
                     </Link>
@@ -158,70 +117,42 @@ export default function MobileBottomBar({ currentUrl, cartCount, user, isDark, o
                         className="relative flex min-h-12 touch-manipulation flex-col items-center justify-end gap-1 pb-1 text-[10px] font-bold transition active:scale-95"
                     >
                         <span
-                            className={`relative -mt-7 flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br text-white shadow-lg ring-4 ring-white transition dark:ring-zinc-950 ${centerGradient} ${
-                                isCheckout ? 'scale-105 ring-emerald-400/80 dark:ring-emerald-500/80' : ''
-                            }`}
+                            className={cn(
+                                'relative -mt-7 flex size-14 items-center justify-center rounded-2xl bg-gradient-to-br text-white shadow-lg ring-4 ring-background transition',
+                                centerGradient,
+                                isCheckout && 'scale-105 ring-success',
+                            )}
                         >
-                            <svg
-                                viewBox="0 0 24 24"
-                                className="h-6 w-6"
-                                fill="none"
-                                stroke="currentColor"
-                                strokeWidth="2.1"
-                            >
-                                <path
-                                    strokeLinecap="round"
-                                    strokeLinejoin="round"
-                                    d="M9 12.75 11.25 15 15 9.75M5.25 6.75h13.5l-1.1 10.2a2.25 2.25 0 0 1-2.24 2.05H8.59a2.25 2.25 0 0 1-2.24-2.05L5.25 6.75Zm3.75 0V5.25a3 3 0 0 1 6 0v1.5"
-                                />
-                            </svg>
+                            <ShoppingBagIcon className="size-6" />
                             {cartCount > 0 && (
                                 <span
                                     aria-hidden="true"
-                                    className="absolute -top-1 -right-1 h-3.5 w-3.5 rounded-full border-2 border-white bg-emerald-400 dark:border-zinc-950"
+                                    className="bg-success absolute -top-1 -right-1 size-3.5 rounded-full border-2 border-background"
                                 />
                             )}
                         </span>
-                        <span
-                            className={
-                                isCheckout ? 'text-[#F53003] dark:text-red-400' : 'text-zinc-900 dark:text-zinc-100'
-                            }
-                        >
-                            Checkout
-                        </span>
+                        <span className={cn(isCheckout ? 'text-brand' : 'text-foreground')}>Checkout</span>
                     </Link>
 
                     <Link
                         href="/cart"
                         data-cart-target="mobile"
-                        className={`relative flex min-h-12 touch-manipulation flex-col items-center justify-center gap-0.5 rounded-2xl px-1 py-1 text-[10px] font-semibold transition active:scale-95 ${
-                            isCart
-                                ? 'text-[#F53003] dark:text-red-400'
-                                : 'text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100'
-                        }`}
+                        className={cn(
+                            'relative flex min-h-12 touch-manipulation flex-col items-center justify-center gap-0.5 rounded-2xl px-1 py-1 text-[10px] font-semibold transition active:scale-95',
+                            isCart ? 'text-brand' : 'text-muted-foreground hover:text-foreground',
+                        )}
                     >
                         <span
-                            className={`relative flex h-7 w-10 items-center justify-center rounded-full transition ${
-                                isCart ? 'bg-red-50 dark:bg-red-950/60' : ''
-                            }`}
+                            className={cn(
+                                'relative flex h-7 w-10 items-center justify-center rounded-full transition',
+                                isCart && 'bg-brand/10',
+                            )}
                         >
-                            <svg
-                                viewBox="0 0 24 24"
-                                className="h-5 w-5"
-                                fill="none"
-                                stroke="currentColor"
-                                strokeWidth="2"
-                            >
-                                <path
-                                    strokeLinecap="round"
-                                    strokeLinejoin="round"
-                                    d="M3 4h2.5l2.1 10.2a1 1 0 0 0 1 .8h8.9a1 1 0 0 0 .97-.76L20 7.5H6.2M9.5 19a1.25 1.25 0 1 1-2.5 0 1.25 1.25 0 0 1 2.5 0Zm8.5 0a1.25 1.25 0 1 1-2.5 0 1.25 1.25 0 0 1 2.5 0Z"
-                                />
-                            </svg>
+                            <ShoppingCartIcon className="size-5" />
                             {cartCount > 0 && (
-                                <span className="absolute -top-1 -right-0.5 inline-flex min-w-4.5 items-center justify-center rounded-full bg-[#F53003] px-1 py-0.5 text-[10px] leading-none font-bold text-white shadow-xs">
+                                <Badge className="bg-brand text-brand-foreground absolute -top-1 -right-1 h-4.5 min-w-4.5 px-1 text-[10px]">
                                     {cartCount > 99 ? '99+' : cartCount}
-                                </span>
+                                </Badge>
                             )}
                         </span>
                         <span>Carrinho</span>
@@ -232,214 +163,175 @@ export default function MobileBottomBar({ currentUrl, cartCount, user, isDark, o
                         onClick={() => setAccountOpen(true)}
                         aria-expanded={accountOpen}
                         aria-label="Abrir menu da conta"
-                        className={`flex min-h-12 cursor-pointer touch-manipulation flex-col items-center justify-center gap-0.5 rounded-2xl px-1 py-1 text-[10px] font-semibold transition active:scale-95 ${
+                        className={cn(
+                            'flex min-h-12 cursor-pointer touch-manipulation flex-col items-center justify-center gap-0.5 rounded-2xl px-1 py-1 text-[10px] font-semibold transition active:scale-95',
                             accountOpen || isAccountRoute
-                                ? 'text-[#F53003] dark:text-red-400'
-                                : 'text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100'
-                        }`}
+                                ? 'text-brand'
+                                : 'text-muted-foreground hover:text-foreground',
+                        )}
                     >
-                        <span
-                            className={`relative flex h-7 w-7 items-center justify-center rounded-full border text-[11px] font-bold transition ${
-                                user
-                                    ? user.is_admin
-                                        ? 'border-[#F53003] bg-red-50 text-[#F53003] dark:bg-red-950/60 dark:text-red-300'
-                                        : 'border-zinc-900 bg-zinc-900 text-white dark:border-zinc-200 dark:bg-zinc-100 dark:text-zinc-950'
-                                    : 'border-zinc-300 bg-zinc-50 text-zinc-700 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200'
-                            }`}
-                        >
-                            {user ? (
-                                initials || 'U'
-                            ) : (
-                                <svg
-                                    viewBox="0 0 24 24"
-                                    className="h-4 w-4"
-                                    fill="none"
-                                    stroke="currentColor"
-                                    strokeWidth="2"
-                                >
-                                    <path
-                                        strokeLinecap="round"
-                                        strokeLinejoin="round"
-                                        d="M15.75 7.5a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.5 19.5a7.5 7.5 0 0 1 15 0"
-                                    />
-                                </svg>
-                            )}
-                            {user && (
-                                <span
-                                    aria-hidden="true"
-                                    className="absolute -right-0.5 -bottom-0.5 h-2.5 w-2.5 rounded-full border-2 border-white bg-emerald-500 dark:border-zinc-900"
-                                />
-                            )}
-                        </span>
+                        <Avatar size="sm" className="size-7">
+                            <AvatarFallback
+                                className={cn(
+                                    'text-[11px] font-bold',
+                                    user?.is_admin
+                                        ? 'bg-brand/15 text-brand'
+                                        : user
+                                          ? 'bg-primary text-primary-foreground'
+                                          : 'bg-muted text-muted-foreground',
+                                )}
+                            >
+                                {user ? initials || 'U' : <UserIcon className="size-4" />}
+                            </AvatarFallback>
+                            {user && <AvatarBadge className="bg-success" />}
+                        </Avatar>
                         <span>Conta</span>
                     </button>
                 </div>
             </nav>
 
-            {accountOpen && (
-                <div className="fixed inset-0 z-50 flex items-end justify-center md:hidden">
-                    <button
-                        type="button"
-                        aria-label="Fechar menu da conta"
-                        onClick={() => setAccountOpen(false)}
-                        className="fixed inset-0 bg-zinc-950/55 backdrop-blur-xs transition-opacity"
-                    />
-
-                    <div
-                        role="dialog"
-                        aria-modal="true"
-                        aria-label="Conta e Atalhos"
-                        style={{ transform: `translateY(${dragOffset}px)` }}
-                        className="relative z-10 w-full max-w-md rounded-t-3xl border-t border-zinc-200 bg-white px-5 pt-2 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-2xl transition-transform duration-150 dark:border-zinc-800 dark:bg-zinc-900"
-                    >
-                        <div
-                            onPointerDown={handleHandlePointerDown}
-                            onPointerMove={handleHandlePointerMove}
-                            onPointerUp={handleHandlePointerUp}
-                            onPointerCancel={handleHandlePointerUp}
-                            className="flex cursor-grab touch-none justify-center py-2.5 active:cursor-grabbing"
-                            title="Arraste para baixo para fechar"
-                        >
-                            <span className="h-1.5 w-11 rounded-full bg-zinc-300 dark:bg-zinc-700" />
+            <Sheet open={accountOpen} onOpenChange={setAccountOpen}>
+                <SheetContent
+                    side="bottom"
+                    className="mx-auto max-w-md rounded-t-3xl pb-[max(1.25rem,env(safe-area-inset-bottom))]"
+                >
+                    <SheetHeader>
+                        <div className="mb-1 flex justify-center">
+                            <span className="h-1.5 w-11 rounded-full bg-muted" />
                         </div>
-
-                        <div className="mb-4 flex items-center justify-between gap-3">
-                            {user ? (
-                                <div className="flex items-center gap-3">
-                                    <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-zinc-900 text-sm font-bold text-white dark:bg-[#F53003]">
-                                        {initials || 'LR'}
-                                    </div>
-                                    <div>
-                                        <div className="flex items-center gap-2">
-                                            <p className="text-sm font-semibold text-zinc-950 dark:text-white">
-                                                {user.name}
-                                            </p>
-                                            {user.is_admin && (
-                                                <span className="rounded-full bg-red-100 px-2 py-0.5 text-[10px] font-bold text-[#F53003] dark:bg-red-950 dark:text-red-300">
-                                                    Admin
-                                                </span>
-                                            )}
-                                        </div>
-                                        <p className="text-xs text-zinc-500 dark:text-zinc-400">{user.email}</p>
-                                    </div>
-                                </div>
-                            ) : (
-                                <div>
-                                    <p className="text-base font-semibold text-zinc-950 dark:text-white">
-                                        Sua Conta LojaRust
-                                    </p>
-                                    <p className="text-xs text-zinc-500 dark:text-zinc-400">
-                                        Entre para salvar endereços, acompanhar pedidos ou acessar o Admin.
-                                    </p>
-                                </div>
-                            )}
-
-                            <button
-                                type="button"
-                                onClick={() => setAccountOpen(false)}
-                                aria-label="Fechar"
-                                className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-xl border border-zinc-200 text-zinc-600 hover:bg-zinc-100 dark:border-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-800"
-                            >
-                                ✕
-                            </button>
-                        </div>
-
                         {user ? (
-                            <div className="space-y-2">
-                                <Link
-                                    href="/orders"
-                                    onClick={() => setAccountOpen(false)}
-                                    className="flex min-h-12 items-center justify-between rounded-2xl border border-zinc-200 bg-zinc-50 px-4 text-sm font-medium text-zinc-900 transition active:scale-[0.99] dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100"
-                                >
-                                    <span>📦 Meus Pedidos</span>
-                                    <span className="text-zinc-400">→</span>
-                                </Link>
+                            <div className="flex items-center gap-3">
+                                <Avatar size="lg">
+                                    <AvatarFallback className="bg-brand text-brand-foreground font-bold">
+                                        {initials || 'LR'}
+                                    </AvatarFallback>
+                                </Avatar>
+                                <div className="min-w-0 flex-1">
+                                    <div className="flex items-center gap-2">
+                                        <SheetTitle className="truncate">{user.name}</SheetTitle>
+                                        {user.is_admin && (
+                                            <Badge className="bg-brand text-brand-foreground">Admin</Badge>
+                                        )}
+                                    </div>
+                                    <SheetDescription className="truncate">{user.email}</SheetDescription>
+                                </div>
+                            </div>
+                        ) : (
+                            <div>
+                                <SheetTitle>Sua Conta LojaRust</SheetTitle>
+                                <SheetDescription>
+                                    Entre para salvar endereços, acompanhar pedidos ou acessar o Admin.
+                                </SheetDescription>
+                            </div>
+                        )}
+                    </SheetHeader>
 
-                                <Link
-                                    href="/addresses"
-                                    onClick={() => setAccountOpen(false)}
-                                    className="flex min-h-12 items-center justify-between rounded-2xl border border-zinc-200 bg-zinc-50 px-4 text-sm font-medium text-zinc-900 transition active:scale-[0.99] dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100"
-                                >
-                                    <span>📍 Endereços de Entrega</span>
-                                    <span className="text-zinc-400">→</span>
-                                </Link>
+                    <div className="flex flex-col gap-3 px-4">
+                        {user ? (
+                            <div className="flex flex-col gap-2">
+                                <Button variant="outline" size="lg" className="h-12 justify-between" asChild>
+                                    <Link href="/orders" onClick={() => setAccountOpen(false)}>
+                                        <span className="inline-flex items-center gap-2">
+                                            <PackageIcon />
+                                            Meus Pedidos
+                                        </span>
+                                        <ChevronRightIcon className="text-muted-foreground" />
+                                    </Link>
+                                </Button>
+
+                                <Button variant="outline" size="lg" className="h-12 justify-between" asChild>
+                                    <Link href="/addresses" onClick={() => setAccountOpen(false)}>
+                                        <span className="inline-flex items-center gap-2">
+                                            <MapPinIcon />
+                                            Endereços de Entrega
+                                        </span>
+                                        <ChevronRightIcon className="text-muted-foreground" />
+                                    </Link>
+                                </Button>
 
                                 {user.is_admin && (
-                                    <Link
-                                        href="/admin"
-                                        onClick={() => setAccountOpen(false)}
-                                        className="flex min-h-12 items-center justify-between rounded-2xl border border-red-200 bg-red-50/70 px-4 text-sm font-semibold text-[#F53003] transition active:scale-[0.99] dark:border-red-900/70 dark:bg-red-950/40 dark:text-red-300"
+                                    <Button
+                                        variant="secondary"
+                                        size="lg"
+                                        className="border-brand/30 bg-brand/10 text-brand hover:bg-brand/15 h-12 justify-between border"
+                                        asChild
                                     >
-                                        <span>🛠️ Painel Admin (Produtos & Natal)</span>
-                                        <span>→</span>
-                                    </Link>
+                                        <Link href="/admin" onClick={() => setAccountOpen(false)}>
+                                            <span className="inline-flex items-center gap-2 font-semibold">
+                                                <ShieldCheckIcon />
+                                                Painel Admin
+                                            </span>
+                                            <ChevronRightIcon />
+                                        </Link>
+                                    </Button>
                                 )}
                             </div>
                         ) : (
                             <div className="grid grid-cols-2 gap-2.5">
-                                <Link
-                                    href="/login"
-                                    onClick={() => setAccountOpen(false)}
-                                    className="flex min-h-12 items-center justify-center rounded-2xl bg-zinc-900 px-4 text-sm font-semibold text-white dark:bg-[#F53003]"
-                                >
-                                    Entrar
-                                </Link>
-                                <Link
-                                    href="/register"
-                                    onClick={() => setAccountOpen(false)}
-                                    className="flex min-h-12 items-center justify-center rounded-2xl border border-zinc-300 px-4 text-sm font-semibold text-zinc-900 dark:border-zinc-700 dark:text-zinc-100"
-                                >
-                                    Criar conta
-                                </Link>
+                                <Button size="lg" className="h-12" asChild>
+                                    <Link href="/login" onClick={() => setAccountOpen(false)}>
+                                        <LogInIcon data-icon="inline-start" />
+                                        Entrar
+                                    </Link>
+                                </Button>
+                                <Button variant="outline" size="lg" className="h-12" asChild>
+                                    <Link href="/register" onClick={() => setAccountOpen(false)}>
+                                        <UserPlusIcon data-icon="inline-start" />
+                                        Criar conta
+                                    </Link>
+                                </Button>
                             </div>
                         )}
 
-                        <div className="mt-3 space-y-2 border-t border-zinc-200 pt-3 dark:border-zinc-800">
-                            <button
+                        <Separator />
+
+                        <Field orientation="horizontal" className="justify-between rounded-xl border px-3.5 py-3">
+                            <FieldLabel htmlFor="mobile-theme-switch" className="font-medium">
+                                {isDark ? <MoonIcon className="size-4" /> : <SunIcon className="size-4" />}
+                                <span>{isDark ? 'Modo escuro ativado' : 'Modo claro ativado'}</span>
+                            </FieldLabel>
+                            <Switch id="mobile-theme-switch" checked={isDark} onCheckedChange={onToggleTheme} />
+                        </Field>
+
+                        {canInstall ? (
+                            <Button
                                 type="button"
-                                onClick={onToggleTheme}
-                                className="flex min-h-12 w-full cursor-pointer items-center justify-between rounded-2xl border border-zinc-200 px-4 text-sm font-medium text-zinc-800 transition hover:bg-zinc-50 dark:border-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-800"
+                                size="lg"
+                                onClick={() => void promptInstall()}
+                                className="bg-success text-success-foreground hover:bg-success/90 h-12 w-full"
                             >
-                                <span>{isDark ? '☀️ Ativar modo claro' : '🌙 Ativar modo escuro'}</span>
-                                <span className="text-xs text-zinc-500">{isDark ? 'Escuro' : 'Claro'}</span>
-                            </button>
+                                <DownloadIcon data-icon="inline-start" />
+                                Instalar App LojaRust (PWA)
+                            </Button>
+                        ) : isStandalone ? (
+                            <Badge variant="secondary" className="h-9 w-full justify-center">
+                                Rodando no modo App (PWA Standalone)
+                            </Badge>
+                        ) : isIos ? (
+                            <p className="rounded-xl bg-muted px-3.5 py-2.5 text-xs text-muted-foreground">
+                                No iPhone/iPad: toque em <strong>Compartilhar</strong> e depois{' '}
+                                <strong>Adicionar à Tela de Início</strong>.
+                            </p>
+                        ) : null}
 
-                            {canInstall ? (
-                                <button
-                                    type="button"
-                                    onClick={() => void promptInstall()}
-                                    className="flex min-h-12 w-full cursor-pointer items-center justify-between rounded-2xl bg-emerald-600 px-4 text-sm font-semibold text-white transition hover:bg-emerald-500"
-                                >
-                                    <span>📲 Instalar App LojaRust (PWA)</span>
-                                    <span>Instalar</span>
-                                </button>
-                            ) : isStandalone ? (
-                                <div className="flex min-h-11 items-center justify-between rounded-2xl bg-emerald-50 px-4 text-xs font-medium text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300">
-                                    <span>✓ Rodando no modo App (PWA Standalone)</span>
-                                </div>
-                            ) : isIos ? (
-                                <div className="rounded-2xl bg-zinc-100 px-4 py-2.5 text-xs text-zinc-600 dark:bg-zinc-800/80 dark:text-zinc-300">
-                                    No iPhone/iPad: toque em <strong>Compartilhar</strong> e depois{' '}
-                                    <strong>Adicionar à Tela de Início</strong>.
-                                </div>
-                            ) : null}
-
-                            {user && (
-                                <button
-                                    type="button"
-                                    onClick={() => {
-                                        setAccountOpen(false);
-                                        router.post('/logout');
-                                    }}
-                                    className="flex min-h-12 w-full cursor-pointer items-center justify-center rounded-2xl border border-zinc-200 text-sm font-medium text-red-600 hover:bg-red-50 dark:border-zinc-800 dark:text-red-400 dark:hover:bg-red-950/40"
-                                >
-                                    Sair da conta
-                                </button>
-                            )}
-                        </div>
+                        {user && (
+                            <Button
+                                type="button"
+                                variant="destructive"
+                                size="lg"
+                                className="h-12 w-full"
+                                onClick={() => {
+                                    setAccountOpen(false);
+                                    router.post('/logout');
+                                }}
+                            >
+                                <LogOutIcon data-icon="inline-start" />
+                                Sair da conta
+                            </Button>
+                        )}
                     </div>
-                </div>
-            )}
+                </SheetContent>
+            </Sheet>
         </>
     );
 }

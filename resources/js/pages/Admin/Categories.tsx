@@ -1,10 +1,19 @@
 import { Head, router, useForm } from '@inertiajs/react';
+import { ArmchairIcon, CpuIcon, PencilIcon, PlusIcon, Trash2Icon } from 'lucide-react';
 import { useState } from 'react';
 
-import AdminNav from '../../components/AdminNav';
-import StoreLayout from '../../layouts/StoreLayout';
-import { COLOR_TOKEN_OPTIONS, tokenBadgeClass } from '../../lib/format';
-import type { Category } from '../../types/store';
+import AdminNav from '@/components/AdminNav';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field';
+import { Input } from '@/components/ui/input';
+import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Spinner } from '@/components/ui/spinner';
+import { Switch } from '@/components/ui/switch';
+import StoreLayout from '@/layouts/StoreLayout';
+import { COLOR_TOKEN_OPTIONS, tokenBadgeClass } from '@/lib/format';
+import type { Category } from '@/types/store';
 
 interface Props {
     categories: Category[];
@@ -74,18 +83,15 @@ export default function AdminCategories({ categories }: Props) {
         router.delete(`/admin/categories/${categoryId}`, { preserveScroll: true });
     }
 
-    const inputClass =
-        'w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 focus:border-zinc-900 focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100';
-
     return (
         <StoreLayout>
             <Head title="Categorias Admin — LojaRust" />
 
             <div className="mb-4">
-                <h1 className="text-2xl font-semibold tracking-tight text-zinc-950 dark:text-white">
+                <h1 className="text-2xl font-semibold tracking-tight text-foreground">
                     Categorias & Badges de Categoria
                 </h1>
-                <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
+                <p className="mt-1 text-sm text-muted-foreground">
                     Defina se cada categoria é eletrônica ou não eletrônica, escolha ícone, cor e selo exibido na
                     vitrine.
                 </p>
@@ -93,291 +99,343 @@ export default function AdminCategories({ categories }: Props) {
 
             <AdminNav />
 
-            <section className="mb-8 rounded-2xl border border-zinc-200 bg-white p-6 shadow-xs dark:border-zinc-800 dark:bg-zinc-900">
-                <h2 className="mb-4 text-base font-semibold text-zinc-950 dark:text-white">Nova Categoria</h2>
+            <Card className="mb-8 shadow-xs">
+                <CardHeader>
+                    <CardTitle className="text-base">Nova Categoria</CardTitle>
+                    <CardDescription>Configure ícone, cor de badge, classificação eletrônica e ordem.</CardDescription>
+                </CardHeader>
 
-                <form onSubmit={submitCreate} className="grid grid-cols-1 gap-4 sm:grid-cols-6">
-                    <div className="sm:col-span-2">
-                        <label className="mb-1 block text-xs font-medium text-zinc-700 dark:text-zinc-300">Nome</label>
-                        <input
-                            type="text"
-                            value={createForm.data.name}
-                            onChange={(e) => createForm.setData('name', e.target.value)}
-                            placeholder="Áudio & Microfones"
-                            className={inputClass}
-                        />
-                        {createForm.errors.name && (
-                            <p className="mt-1 text-xs text-red-600 dark:text-red-400">{createForm.errors.name}</p>
-                        )}
-                    </div>
-
-                    <div className="sm:col-span-2">
-                        <label className="mb-1 block text-xs font-medium text-zinc-700 dark:text-zinc-300">
-                            Badge da categoria (opcional)
-                        </label>
-                        <input
-                            type="text"
-                            value={createForm.data.badge_label}
-                            onChange={(e) => createForm.setData('badge_label', e.target.value)}
-                            placeholder="Ex.: Plug & Play, Ergonomia..."
-                            className={inputClass}
-                        />
-                    </div>
-
-                    <div className="sm:col-span-1">
-                        <label className="mb-1 block text-xs font-medium text-zinc-700 dark:text-zinc-300">Ícone</label>
-                        <select
-                            value={createForm.data.icon}
-                            onChange={(e) => createForm.setData('icon', e.target.value)}
-                            className={inputClass}
-                        >
-                            {ICONS.map((icon) => (
-                                <option key={icon} value={icon}>
-                                    {icon}
-                                </option>
-                            ))}
-                        </select>
-                    </div>
-
-                    <div className="sm:col-span-1">
-                        <label className="mb-1 block text-xs font-medium text-zinc-700 dark:text-zinc-300">Cor</label>
-                        <select
-                            value={createForm.data.color_token}
-                            onChange={(e) => createForm.setData('color_token', e.target.value)}
-                            className={inputClass}
-                        >
-                            {COLOR_TOKEN_OPTIONS.map((opt) => (
-                                <option key={opt.value} value={opt.value}>
-                                    {opt.label}
-                                </option>
-                            ))}
-                        </select>
-                    </div>
-
-                    <div className="sm:col-span-4">
-                        <label className="mb-1 block text-xs font-medium text-zinc-700 dark:text-zinc-300">
-                            Descrição (opcional)
-                        </label>
-                        <input
-                            type="text"
-                            value={createForm.data.description}
-                            onChange={(e) => createForm.setData('description', e.target.value)}
-                            placeholder="Resumo exibido no catálogo"
-                            className={inputClass}
-                        />
-                    </div>
-
-                    <div className="sm:col-span-2">
-                        <label className="mb-1 block text-xs font-medium text-zinc-700 dark:text-zinc-300">
-                            Ordem de exibição
-                        </label>
-                        <input
-                            type="number"
-                            value={createForm.data.sort_order}
-                            onChange={(e) => createForm.setData('sort_order', Number(e.target.value) || 0)}
-                            className={inputClass}
-                        />
-                    </div>
-
-                    <div className="flex flex-wrap items-center justify-between gap-4 sm:col-span-6">
-                        <div className="flex flex-wrap gap-5 text-sm text-zinc-700 dark:text-zinc-300">
-                            <label className="inline-flex items-center gap-2 font-medium">
-                                <input
-                                    type="checkbox"
-                                    checked={createForm.data.is_electronic}
-                                    onChange={(e) => createForm.setData('is_electronic', e.target.checked)}
-                                />
-                                Categoria de produto eletrônico
-                            </label>
-                            <label className="inline-flex items-center gap-2">
-                                <input
-                                    type="checkbox"
-                                    checked={createForm.data.is_active}
-                                    onChange={(e) => createForm.setData('is_active', e.target.checked)}
-                                />
-                                Categoria ativa
-                            </label>
-                        </div>
-
-                        <button
-                            type="submit"
-                            disabled={createForm.processing}
-                            className="cursor-pointer rounded-xl bg-zinc-900 px-5 py-2.5 text-sm font-medium text-white hover:bg-zinc-800 disabled:opacity-50 dark:bg-[#F53003] dark:hover:bg-[#d92a02]"
-                        >
-                            {createForm.processing ? 'Salvando...' : 'Criar categoria'}
-                        </button>
-                    </div>
-                </form>
-            </section>
-
-            <section className="space-y-4">
-                {categories.map((category) => (
-                    <div
-                        key={category.id}
-                        className="rounded-2xl border border-zinc-200 bg-white p-5 shadow-xs dark:border-zinc-800 dark:bg-zinc-900"
-                    >
-                        {editingId === category.id ? (
-                            <form
-                                onSubmit={(e) => submitEdit(e, category.id)}
-                                className="grid grid-cols-1 gap-3 sm:grid-cols-6"
+                <CardContent>
+                    <form onSubmit={submitCreate}>
+                        <FieldGroup className="grid grid-cols-1 gap-4 sm:grid-cols-6">
+                            <Field
+                                className="sm:col-span-2"
+                                data-invalid={Boolean(createForm.errors.name) || undefined}
                             >
-                                <div className="sm:col-span-2">
-                                    <label className="mb-1 block text-xs text-zinc-500">Nome</label>
-                                    <input
-                                        type="text"
-                                        value={editForm.data.name}
-                                        onChange={(e) => editForm.setData('name', e.target.value)}
-                                        className={inputClass}
-                                    />
-                                </div>
-                                <div className="sm:col-span-2">
-                                    <label className="mb-1 block text-xs text-zinc-500">Badge da categoria</label>
-                                    <input
-                                        type="text"
-                                        value={editForm.data.badge_label}
-                                        onChange={(e) => editForm.setData('badge_label', e.target.value)}
-                                        className={inputClass}
-                                    />
-                                </div>
-                                <div className="sm:col-span-1">
-                                    <label className="mb-1 block text-xs text-zinc-500">Ícone</label>
-                                    <select
-                                        value={editForm.data.icon}
-                                        onChange={(e) => editForm.setData('icon', e.target.value)}
-                                        className={inputClass}
-                                    >
-                                        {ICONS.map((icon) => (
-                                            <option key={icon} value={icon}>
-                                                {icon}
-                                            </option>
-                                        ))}
-                                    </select>
-                                </div>
-                                <div className="sm:col-span-1">
-                                    <label className="mb-1 block text-xs text-zinc-500">Cor</label>
-                                    <select
-                                        value={editForm.data.color_token}
-                                        onChange={(e) => editForm.setData('color_token', e.target.value)}
-                                        className={inputClass}
-                                    >
-                                        {COLOR_TOKEN_OPTIONS.map((opt) => (
-                                            <option key={opt.value} value={opt.value}>
-                                                {opt.label}
-                                            </option>
-                                        ))}
-                                    </select>
-                                </div>
-                                <div className="sm:col-span-4">
-                                    <label className="mb-1 block text-xs text-zinc-500">Descrição</label>
-                                    <input
-                                        type="text"
-                                        value={editForm.data.description}
-                                        onChange={(e) => editForm.setData('description', e.target.value)}
-                                        className={inputClass}
-                                    />
-                                </div>
-                                <div className="sm:col-span-2">
-                                    <label className="mb-1 block text-xs text-zinc-500">Ordem</label>
-                                    <input
-                                        type="number"
-                                        value={editForm.data.sort_order}
-                                        onChange={(e) => editForm.setData('sort_order', Number(e.target.value) || 0)}
-                                        className={inputClass}
-                                    />
-                                </div>
-                                <div className="flex flex-wrap items-center justify-between gap-4 sm:col-span-6">
-                                    <div className="flex gap-5 text-xs text-zinc-700 dark:text-zinc-300">
-                                        <label className="inline-flex items-center gap-2">
-                                            <input
-                                                type="checkbox"
-                                                checked={editForm.data.is_electronic}
-                                                onChange={(e) => editForm.setData('is_electronic', e.target.checked)}
-                                            />
-                                            Eletrônico
-                                        </label>
-                                        <label className="inline-flex items-center gap-2">
-                                            <input
-                                                type="checkbox"
-                                                checked={editForm.data.is_active}
-                                                onChange={(e) => editForm.setData('is_active', e.target.checked)}
-                                            />
-                                            Ativa
-                                        </label>
-                                    </div>
-                                    <div className="flex gap-2">
-                                        <button
-                                            type="button"
-                                            onClick={() => setEditingId(null)}
-                                            className="cursor-pointer rounded-lg border border-zinc-300 px-3 py-1.5 text-xs dark:border-zinc-700"
-                                        >
-                                            Cancelar
-                                        </button>
-                                        <button
-                                            type="submit"
-                                            disabled={editForm.processing}
-                                            className="cursor-pointer rounded-lg bg-zinc-900 px-4 py-1.5 text-xs font-semibold text-white dark:bg-[#F53003]"
-                                        >
-                                            Salvar
-                                        </button>
-                                    </div>
-                                </div>
-                            </form>
-                        ) : (
-                            <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-                                <div>
-                                    <div className="flex flex-wrap items-center gap-2">
-                                        <span className="text-lg">{category.icon}</span>
-                                        <span className="text-base font-semibold text-zinc-950 dark:text-white">
-                                            {category.name}
-                                        </span>
-                                        <span
-                                            className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
-                                                category.is_electronic
-                                                    ? 'bg-sky-100 text-sky-800 dark:bg-sky-950/60 dark:text-sky-200'
-                                                    : 'bg-stone-200 text-stone-800 dark:bg-stone-800 dark:text-stone-200'
-                                            }`}
-                                        >
-                                            {category.is_electronic ? 'Eletrônico' : 'Não eletrônico'}
-                                        </span>
-                                        {category.badge_label && (
-                                            <span
-                                                className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${tokenBadgeClass(category.color_token)}`}
-                                            >
-                                                {category.badge_label}
-                                            </span>
-                                        )}
-                                        {!category.is_active && (
-                                            <span className="rounded bg-zinc-200 px-2 py-0.5 text-xs font-medium text-zinc-700 dark:bg-zinc-700 dark:text-zinc-300">
-                                                Inativa
-                                            </span>
-                                        )}
-                                    </div>
-                                    <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
-                                        {category.active_products_count ?? 0} produto(s) ativo(s) · /{category.slug} ·
-                                        ordem #{category.sort_order}
-                                        {category.description ? ` · ${category.description}` : ''}
-                                    </p>
+                                <FieldLabel htmlFor="create-cat-name">Nome</FieldLabel>
+                                <Input
+                                    id="create-cat-name"
+                                    type="text"
+                                    value={createForm.data.name}
+                                    onChange={(e) => createForm.setData('name', e.target.value)}
+                                    placeholder="Áudio & Microfones"
+                                    aria-invalid={Boolean(createForm.errors.name) || undefined}
+                                />
+                                <FieldError>{createForm.errors.name}</FieldError>
+                            </Field>
+
+                            <Field className="sm:col-span-2">
+                                <FieldLabel htmlFor="create-cat-badge">Badge da categoria (opcional)</FieldLabel>
+                                <Input
+                                    id="create-cat-badge"
+                                    type="text"
+                                    value={createForm.data.badge_label}
+                                    onChange={(e) => createForm.setData('badge_label', e.target.value)}
+                                    placeholder="Ex.: Plug & Play, Ergonomia..."
+                                />
+                            </Field>
+
+                            <Field className="sm:col-span-1">
+                                <FieldLabel htmlFor="create-cat-icon">Ícone</FieldLabel>
+                                <Select
+                                    value={createForm.data.icon}
+                                    onValueChange={(value) => createForm.setData('icon', value)}
+                                >
+                                    <SelectTrigger id="create-cat-icon" className="w-full">
+                                        <SelectValue />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectGroup>
+                                            {ICONS.map((icon) => (
+                                                <SelectItem key={icon} value={icon}>
+                                                    {icon}
+                                                </SelectItem>
+                                            ))}
+                                        </SelectGroup>
+                                    </SelectContent>
+                                </Select>
+                            </Field>
+
+                            <Field className="sm:col-span-1">
+                                <FieldLabel htmlFor="create-cat-color">Cor</FieldLabel>
+                                <Select
+                                    value={createForm.data.color_token}
+                                    onValueChange={(value) => createForm.setData('color_token', value)}
+                                >
+                                    <SelectTrigger id="create-cat-color" className="w-full">
+                                        <SelectValue />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectGroup>
+                                            {COLOR_TOKEN_OPTIONS.map((opt) => (
+                                                <SelectItem key={opt.value} value={opt.value}>
+                                                    {opt.label}
+                                                </SelectItem>
+                                            ))}
+                                        </SelectGroup>
+                                    </SelectContent>
+                                </Select>
+                            </Field>
+
+                            <Field className="sm:col-span-4">
+                                <FieldLabel htmlFor="create-cat-desc">Descrição (opcional)</FieldLabel>
+                                <Input
+                                    id="create-cat-desc"
+                                    type="text"
+                                    value={createForm.data.description}
+                                    onChange={(e) => createForm.setData('description', e.target.value)}
+                                    placeholder="Resumo exibido no catálogo"
+                                />
+                            </Field>
+
+                            <Field className="sm:col-span-2">
+                                <FieldLabel htmlFor="create-cat-order">Ordem de exibição</FieldLabel>
+                                <Input
+                                    id="create-cat-order"
+                                    type="number"
+                                    value={createForm.data.sort_order}
+                                    onChange={(e) => createForm.setData('sort_order', Number(e.target.value) || 0)}
+                                />
+                            </Field>
+
+                            <div className="flex flex-wrap items-center justify-between gap-4 sm:col-span-6">
+                                <div className="flex flex-wrap gap-6">
+                                    <Field orientation="horizontal" className="w-auto">
+                                        <Switch
+                                            id="create-cat-electronic"
+                                            checked={createForm.data.is_electronic}
+                                            onCheckedChange={(checked) => createForm.setData('is_electronic', checked)}
+                                        />
+                                        <FieldLabel htmlFor="create-cat-electronic" className="font-normal">
+                                            Categoria de produto eletrônico
+                                        </FieldLabel>
+                                    </Field>
+                                    <Field orientation="horizontal" className="w-auto">
+                                        <Switch
+                                            id="create-cat-active"
+                                            checked={createForm.data.is_active}
+                                            onCheckedChange={(checked) => createForm.setData('is_active', checked)}
+                                        />
+                                        <FieldLabel htmlFor="create-cat-active" className="font-normal">
+                                            Categoria ativa
+                                        </FieldLabel>
+                                    </Field>
                                 </div>
 
-                                <div className="flex gap-3 text-xs font-semibold">
-                                    <button
-                                        type="button"
-                                        onClick={() => startEdit(category)}
-                                        className="cursor-pointer text-zinc-900 underline hover:text-[#F53003] dark:text-zinc-100"
-                                    >
-                                        Editar
-                                    </button>
-                                    <button
-                                        type="button"
-                                        onClick={() => removeCategory(category.id)}
-                                        className="cursor-pointer text-red-600 hover:underline dark:text-red-400"
-                                    >
-                                        Remover
-                                    </button>
-                                </div>
+                                <Button
+                                    type="submit"
+                                    disabled={createForm.processing}
+                                    className="bg-brand text-brand-foreground hover:bg-brand/90"
+                                >
+                                    {createForm.processing ? (
+                                        <Spinner data-icon="inline-start" />
+                                    ) : (
+                                        <PlusIcon data-icon="inline-start" />
+                                    )}
+                                    {createForm.processing ? 'Salvando...' : 'Criar categoria'}
+                                </Button>
                             </div>
-                        )}
-                    </div>
+                        </FieldGroup>
+                    </form>
+                </CardContent>
+            </Card>
+
+            <section className="flex flex-col gap-4">
+                {categories.map((category) => (
+                    <Card key={category.id} size="sm" className="shadow-xs">
+                        <CardContent>
+                            {editingId === category.id ? (
+                                <form onSubmit={(e) => submitEdit(e, category.id)}>
+                                    <FieldGroup className="grid grid-cols-1 gap-3 sm:grid-cols-6">
+                                        <Field className="sm:col-span-2">
+                                            <FieldLabel htmlFor={`edit-cat-name-${category.id}`}>Nome</FieldLabel>
+                                            <Input
+                                                id={`edit-cat-name-${category.id}`}
+                                                type="text"
+                                                value={editForm.data.name}
+                                                onChange={(e) => editForm.setData('name', e.target.value)}
+                                            />
+                                        </Field>
+                                        <Field className="sm:col-span-2">
+                                            <FieldLabel htmlFor={`edit-cat-badge-${category.id}`}>
+                                                Badge da categoria
+                                            </FieldLabel>
+                                            <Input
+                                                id={`edit-cat-badge-${category.id}`}
+                                                type="text"
+                                                value={editForm.data.badge_label}
+                                                onChange={(e) => editForm.setData('badge_label', e.target.value)}
+                                            />
+                                        </Field>
+                                        <Field className="sm:col-span-1">
+                                            <FieldLabel htmlFor={`edit-cat-icon-${category.id}`}>Ícone</FieldLabel>
+                                            <Select
+                                                value={editForm.data.icon}
+                                                onValueChange={(value) => editForm.setData('icon', value)}
+                                            >
+                                                <SelectTrigger id={`edit-cat-icon-${category.id}`} className="w-full">
+                                                    <SelectValue />
+                                                </SelectTrigger>
+                                                <SelectContent>
+                                                    <SelectGroup>
+                                                        {ICONS.map((icon) => (
+                                                            <SelectItem key={icon} value={icon}>
+                                                                {icon}
+                                                            </SelectItem>
+                                                        ))}
+                                                    </SelectGroup>
+                                                </SelectContent>
+                                            </Select>
+                                        </Field>
+                                        <Field className="sm:col-span-1">
+                                            <FieldLabel htmlFor={`edit-cat-color-${category.id}`}>Cor</FieldLabel>
+                                            <Select
+                                                value={editForm.data.color_token}
+                                                onValueChange={(value) => editForm.setData('color_token', value)}
+                                            >
+                                                <SelectTrigger id={`edit-cat-color-${category.id}`} className="w-full">
+                                                    <SelectValue />
+                                                </SelectTrigger>
+                                                <SelectContent>
+                                                    <SelectGroup>
+                                                        {COLOR_TOKEN_OPTIONS.map((opt) => (
+                                                            <SelectItem key={opt.value} value={opt.value}>
+                                                                {opt.label}
+                                                            </SelectItem>
+                                                        ))}
+                                                    </SelectGroup>
+                                                </SelectContent>
+                                            </Select>
+                                        </Field>
+                                        <Field className="sm:col-span-4">
+                                            <FieldLabel htmlFor={`edit-cat-desc-${category.id}`}>Descrição</FieldLabel>
+                                            <Input
+                                                id={`edit-cat-desc-${category.id}`}
+                                                type="text"
+                                                value={editForm.data.description}
+                                                onChange={(e) => editForm.setData('description', e.target.value)}
+                                            />
+                                        </Field>
+                                        <Field className="sm:col-span-2">
+                                            <FieldLabel htmlFor={`edit-cat-order-${category.id}`}>Ordem</FieldLabel>
+                                            <Input
+                                                id={`edit-cat-order-${category.id}`}
+                                                type="number"
+                                                value={editForm.data.sort_order}
+                                                onChange={(e) =>
+                                                    editForm.setData('sort_order', Number(e.target.value) || 0)
+                                                }
+                                            />
+                                        </Field>
+                                        <div className="flex flex-wrap items-center justify-between gap-4 sm:col-span-6">
+                                            <div className="flex gap-5">
+                                                <Field orientation="horizontal" className="w-auto">
+                                                    <Switch
+                                                        id={`edit-cat-elec-${category.id}`}
+                                                        checked={editForm.data.is_electronic}
+                                                        onCheckedChange={(checked) =>
+                                                            editForm.setData('is_electronic', checked)
+                                                        }
+                                                    />
+                                                    <FieldLabel
+                                                        htmlFor={`edit-cat-elec-${category.id}`}
+                                                        className="text-xs font-normal"
+                                                    >
+                                                        Eletrônico
+                                                    </FieldLabel>
+                                                </Field>
+                                                <Field orientation="horizontal" className="w-auto">
+                                                    <Switch
+                                                        id={`edit-cat-active-${category.id}`}
+                                                        checked={editForm.data.is_active}
+                                                        onCheckedChange={(checked) =>
+                                                            editForm.setData('is_active', checked)
+                                                        }
+                                                    />
+                                                    <FieldLabel
+                                                        htmlFor={`edit-cat-active-${category.id}`}
+                                                        className="text-xs font-normal"
+                                                    >
+                                                        Ativa
+                                                    </FieldLabel>
+                                                </Field>
+                                            </div>
+                                            <div className="flex gap-2">
+                                                <Button
+                                                    type="button"
+                                                    variant="outline"
+                                                    size="sm"
+                                                    onClick={() => setEditingId(null)}
+                                                >
+                                                    Cancelar
+                                                </Button>
+                                                <Button
+                                                    type="submit"
+                                                    size="sm"
+                                                    disabled={editForm.processing}
+                                                    className="bg-brand text-brand-foreground hover:bg-brand/90"
+                                                >
+                                                    Salvar
+                                                </Button>
+                                            </div>
+                                        </div>
+                                    </FieldGroup>
+                                </form>
+                            ) : (
+                                <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+                                    <div className="flex flex-col gap-1">
+                                        <div className="flex flex-wrap items-center gap-2">
+                                            <span className="text-lg">{category.icon}</span>
+                                            <span className="text-base font-semibold text-foreground">
+                                                {category.name}
+                                            </span>
+                                            <Badge variant={category.is_electronic ? 'secondary' : 'outline'}>
+                                                {category.is_electronic ? (
+                                                    <CpuIcon data-icon="inline-start" />
+                                                ) : (
+                                                    <ArmchairIcon data-icon="inline-start" />
+                                                )}
+                                                {category.is_electronic ? 'Eletrônico' : 'Não eletrônico'}
+                                            </Badge>
+                                            {category.badge_label && (
+                                                <Badge className={tokenBadgeClass(category.color_token)}>
+                                                    {category.badge_label}
+                                                </Badge>
+                                            )}
+                                            {!category.is_active && <Badge variant="secondary">Inativa</Badge>}
+                                        </div>
+                                        <p className="text-xs text-muted-foreground">
+                                            {category.active_products_count ?? 0} produto(s) ativo(s) · /{category.slug}{' '}
+                                            · ordem #{category.sort_order}
+                                            {category.description ? ` · ${category.description}` : ''}
+                                        </p>
+                                    </div>
+
+                                    <div className="flex items-center gap-2">
+                                        <Button
+                                            type="button"
+                                            variant="outline"
+                                            size="xs"
+                                            onClick={() => startEdit(category)}
+                                        >
+                                            <PencilIcon data-icon="inline-start" />
+                                            Editar
+                                        </Button>
+                                        <Button
+                                            type="button"
+                                            variant="ghost"
+                                            size="xs"
+                                            className="text-destructive hover:text-destructive"
+                                            onClick={() => removeCategory(category.id)}
+                                        >
+                                            <Trash2Icon data-icon="inline-start" />
+                                            Remover
+                                        </Button>
+                                    </div>
+                                </div>
+                            )}
+                        </CardContent>
+                    </Card>
                 ))}
             </section>
         </StoreLayout>

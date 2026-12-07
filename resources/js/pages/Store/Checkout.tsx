@@ -1,18 +1,44 @@
 import { Head, Link, router, useForm, usePage } from '@inertiajs/react';
+import {
+    AlertTriangleIcon,
+    ArrowLeftIcon,
+    BarcodeIcon,
+    CheckCircle2Icon,
+    CreditCardIcon,
+    MapPinIcon,
+    PlusIcon,
+    QrCodeIcon,
+    ShieldCheckIcon,
+    ShoppingBagIcon,
+    TagIcon,
+    TicketPercentIcon,
+    TruckIcon,
+} from 'lucide-react';
 import { useState } from 'react';
 
-import AddressForm from '../../components/AddressForm';
-import CouponBanners from '../../components/CouponBanners';
-import StoreLayout from '../../layouts/StoreLayout';
-import { formatBRL, formatWeight } from '../../lib/format';
-import type {
-    Address,
-    AppliedCouponInfo,
-    CartSummary,
-    Coupon,
-    SharedPageProps,
-    ShippingQuote,
-} from '../../types/store';
+import AddressForm from '@/components/AddressForm';
+import CouponBanners from '@/components/CouponBanners';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import {
+    Card,
+    CardAction,
+    CardContent,
+    CardDescription,
+    CardFooter,
+    CardHeader,
+    CardTitle,
+} from '@/components/ui/card';
+import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty';
+import { Field, FieldContent, FieldDescription, FieldError, FieldLabel, FieldTitle } from '@/components/ui/field';
+import { InputGroup, InputGroupAddon, InputGroupInput } from '@/components/ui/input-group';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
+import { Separator } from '@/components/ui/separator';
+import { Spinner } from '@/components/ui/spinner';
+import StoreLayout from '@/layouts/StoreLayout';
+import { formatBRL, formatWeight } from '@/lib/format';
+import type { Address, AppliedCouponInfo, CartSummary, Coupon, SharedPageProps, ShippingQuote } from '@/types/store';
 
 interface Props {
     summary: CartSummary;
@@ -99,18 +125,22 @@ export default function Checkout({
         return (
             <StoreLayout>
                 <Head title="Checkout — LojaRust" />
-                <div className="rounded-2xl border border-zinc-200 bg-white p-12 text-center shadow-xs dark:border-zinc-800 dark:bg-zinc-900">
-                    <h1 className="text-xl font-semibold text-zinc-950 dark:text-white">Seu carrinho está vazio</h1>
-                    <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-400">
-                        Adicione itens ao carrinho antes de prosseguir para o checkout.
-                    </p>
-                    <Link
-                        href="/"
-                        className="mt-5 inline-block rounded-xl bg-zinc-900 px-5 py-2.5 text-sm font-medium text-white dark:bg-[#F53003]"
-                    >
-                        Voltar à vitrine
-                    </Link>
-                </div>
+                <Empty className="border bg-card py-12 shadow-xs">
+                    <EmptyHeader>
+                        <EmptyMedia variant="icon">
+                            <ShoppingBagIcon />
+                        </EmptyMedia>
+                        <EmptyTitle>Seu carrinho está vazio</EmptyTitle>
+                        <EmptyDescription>
+                            Adicione itens ao carrinho antes de prosseguir para o checkout.
+                        </EmptyDescription>
+                    </EmptyHeader>
+                    <EmptyContent>
+                        <Button asChild size="lg" className="bg-brand text-brand-foreground hover:bg-brand/90">
+                            <Link href="/">Voltar à vitrine</Link>
+                        </Button>
+                    </EmptyContent>
+                </Empty>
             </StoreLayout>
         );
     }
@@ -122,283 +152,323 @@ export default function Checkout({
         <StoreLayout>
             <Head title="Verificação e Checkout — LojaRust" />
 
-            <div className="mb-6 flex items-center justify-between">
+            <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
                 <div>
-                    <h1 className="text-2xl font-semibold tracking-tight text-zinc-950 dark:text-white">
-                        Verificação & Checkout
-                    </h1>
-                    <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
+                    <h1 className="text-2xl font-semibold tracking-tight text-foreground">Verificação & Checkout</h1>
+                    <p className="mt-1 text-sm text-muted-foreground">
                         Confirme estoque, cupom promocional, endereço de entrega, frete calculado e pagamento.
                     </p>
                 </div>
-                <Link
-                    href="/cart"
-                    className="text-sm font-medium text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white"
-                >
-                    ← Editar carrinho
-                </Link>
+                <Button variant="ghost" size="sm" asChild>
+                    <Link href="/cart">
+                        <ArrowLeftIcon data-icon="inline-start" />
+                        Editar carrinho
+                    </Link>
+                </Button>
             </div>
 
             <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
-                <div className="space-y-6 lg:col-span-2">
-                    <section className="rounded-2xl border border-zinc-200 bg-white p-6 shadow-xs dark:border-zinc-800 dark:bg-zinc-900">
-                        <div className="flex items-center justify-between">
-                            <h2 className="text-base font-semibold text-zinc-950 dark:text-white">
-                                1. Verificação de Itens & Estoque
-                            </h2>
-                            <span
-                                className={`rounded-full px-3 py-1 text-xs font-semibold ${
-                                    summary.can_checkout
-                                        ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300'
-                                        : 'bg-red-50 text-red-700 dark:bg-red-950/60 dark:text-red-300'
-                                }`}
-                            >
-                                {summary.can_checkout ? 'Disponibilidade verificada' : 'Ajuste necessário no carrinho'}
-                            </span>
-                        </div>
-
-                        <div className="mt-4 divide-y divide-zinc-100 dark:divide-zinc-800">
-                            {summary.items.map((item) => (
-                                <div key={item.id} className="flex items-center justify-between py-3 text-sm">
-                                    <div>
-                                        <p className="font-medium text-zinc-900 dark:text-zinc-100">
-                                            {item.quantity}x {item.product_name}
-                                        </p>
-                                        <p className="text-xs text-zinc-500 dark:text-zinc-400">
-                                            {formatBRL(item.unit_price)} cada · Estoque atual: {item.available_stock}
-                                        </p>
-                                        {item.issue && (
-                                            <p className="mt-1 text-xs font-medium text-red-600 dark:text-red-400">
-                                                {item.issue}
+                <div className="flex flex-col gap-6 lg:col-span-2">
+                    <Card className="shadow-xs">
+                        <CardHeader>
+                            <CardTitle className="text-base">1. Verificação de Itens & Estoque</CardTitle>
+                            <CardAction>
+                                <Badge
+                                    className={
+                                        summary.can_checkout
+                                            ? 'bg-success/15 text-success'
+                                            : 'bg-destructive/15 text-destructive'
+                                    }
+                                >
+                                    {summary.can_checkout ? (
+                                        <CheckCircle2Icon data-icon="inline-start" />
+                                    ) : (
+                                        <AlertTriangleIcon data-icon="inline-start" />
+                                    )}
+                                    {summary.can_checkout
+                                        ? 'Disponibilidade verificada'
+                                        : 'Ajuste necessário no carrinho'}
+                                </Badge>
+                            </CardAction>
+                        </CardHeader>
+                        <CardContent className="flex flex-col gap-3">
+                            {summary.items.map((item, idx) => (
+                                <div key={item.id}>
+                                    {idx > 0 && <Separator className="mb-3" />}
+                                    <div className="flex items-center justify-between gap-3 text-sm">
+                                        <div>
+                                            <p className="font-medium text-foreground">
+                                                {item.quantity}x {item.product_name}
                                             </p>
-                                        )}
+                                            <p className="text-xs text-muted-foreground">
+                                                {formatBRL(item.unit_price)} cada · Estoque atual:{' '}
+                                                {item.available_stock}
+                                            </p>
+                                            {item.issue && (
+                                                <p className="mt-1 text-xs font-medium text-destructive">
+                                                    {item.issue}
+                                                </p>
+                                            )}
+                                        </div>
+                                        <span className="font-semibold text-foreground tabular-nums">
+                                            {formatBRL(item.line_total)}
+                                        </span>
                                     </div>
-                                    <span className="font-semibold text-zinc-950 dark:text-white">
-                                        {formatBRL(item.line_total)}
-                                    </span>
                                 </div>
                             ))}
-                        </div>
-                    </section>
+                        </CardContent>
+                    </Card>
 
-                    <section className="rounded-2xl border border-zinc-200 bg-white p-6 shadow-xs dark:border-zinc-800 dark:bg-zinc-900">
-                        <div className="flex items-center justify-between">
-                            <h2 className="text-base font-semibold text-zinc-950 dark:text-white">
+                    <Card className="shadow-xs">
+                        <CardHeader>
+                            <CardTitle className="flex items-center gap-2 text-base">
+                                <MapPinIcon className="size-4 text-muted-foreground" />
                                 2. Endereço de Entrega
-                            </h2>
-                            <button
-                                type="button"
-                                onClick={() => setShowNewAddressForm((v) => !v)}
-                                className="cursor-pointer text-xs font-semibold text-[#F53003] hover:underline"
-                            >
-                                {showNewAddressForm ? 'Ocultar formulário' : '+ Novo endereço'}
-                            </button>
-                        </div>
+                            </CardTitle>
+                            <CardAction>
+                                <Button
+                                    type="button"
+                                    variant="link"
+                                    size="sm"
+                                    className="text-brand"
+                                    onClick={() => setShowNewAddressForm((v) => !v)}
+                                >
+                                    {!showNewAddressForm && <PlusIcon data-icon="inline-start" />}
+                                    {showNewAddressForm ? 'Ocultar formulário' : 'Novo endereço'}
+                                </Button>
+                            </CardAction>
+                        </CardHeader>
 
-                        {addresses.length > 0 && (
-                            <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
-                                {addresses.map((address) => {
-                                    const active = checkoutForm.data.address_id === address.id;
-                                    return (
-                                        <label
-                                            key={address.id}
-                                            className={`flex cursor-pointer flex-col justify-between rounded-xl border p-4 text-sm transition ${
-                                                active
-                                                    ? 'border-zinc-900 bg-zinc-50 ring-1 ring-zinc-900 dark:border-zinc-300 dark:bg-zinc-950 dark:ring-zinc-300'
-                                                    : 'border-zinc-200 hover:border-zinc-300 dark:border-zinc-800 dark:hover:border-zinc-700'
-                                            }`}
-                                        >
-                                            <div className="flex items-start gap-2.5">
-                                                <input
-                                                    type="radio"
-                                                    name="address_id"
-                                                    checked={active}
-                                                    onChange={() => refreshPreview({ address_id: address.id })}
-                                                    className="mt-1"
-                                                />
-                                                <div>
-                                                    <p className="font-semibold text-zinc-950 dark:text-white">
-                                                        {address.label}{' '}
-                                                        {address.is_default && (
-                                                            <span className="ml-1 rounded bg-zinc-200 px-1.5 py-0.5 text-[10px] font-medium dark:bg-zinc-800 dark:text-zinc-200">
-                                                                Padrão
+                        <CardContent className="flex flex-col gap-4">
+                            {addresses.length > 0 && (
+                                <RadioGroup
+                                    value={checkoutForm.data.address_id > 0 ? String(checkoutForm.data.address_id) : ''}
+                                    onValueChange={(value) => refreshPreview({ address_id: Number(value) })}
+                                    className="grid-cols-1 gap-3 sm:grid-cols-2"
+                                >
+                                    {addresses.map((address) => {
+                                        const radioId = `checkout-address-${address.id}`;
+                                        return (
+                                            <FieldLabel
+                                                key={address.id}
+                                                htmlFor={radioId}
+                                                className="cursor-pointer font-normal"
+                                            >
+                                                <Field orientation="horizontal" className="items-start">
+                                                    <RadioGroupItem
+                                                        value={String(address.id)}
+                                                        id={radioId}
+                                                        className="mt-0.5"
+                                                    />
+                                                    <FieldContent>
+                                                        <FieldTitle>
+                                                            <span>{address.label}</span>
+                                                            {address.is_default && (
+                                                                <Badge variant="secondary" className="text-[10px]">
+                                                                    Padrão
+                                                                </Badge>
+                                                            )}
+                                                        </FieldTitle>
+                                                        <FieldDescription className="text-xs">
+                                                            <span className="block font-medium text-foreground">
+                                                                {address.recipient_name}
                                                             </span>
-                                                        )}
-                                                    </p>
-                                                    <p className="mt-1 text-xs text-zinc-600 dark:text-zinc-300">
-                                                        {address.recipient_name}
-                                                    </p>
-                                                    <p className="text-xs text-zinc-600 dark:text-zinc-400">
-                                                        {address.street}, {address.number}
-                                                        {address.complement ? ` — ${address.complement}` : ''}
-                                                    </p>
-                                                    <p className="text-xs text-zinc-500 dark:text-zinc-400">
-                                                        {address.neighborhood} · {address.city}/{address.state} · CEP{' '}
-                                                        {address.cep}
-                                                    </p>
-                                                </div>
-                                            </div>
-                                        </label>
-                                    );
-                                })}
-                            </div>
-                        )}
+                                                            <span className="block">
+                                                                {address.street}, {address.number}
+                                                                {address.complement ? ` — ${address.complement}` : ''}
+                                                            </span>
+                                                            <span className="block">
+                                                                {address.neighborhood} · {address.city}/{address.state}{' '}
+                                                                · CEP {address.cep}
+                                                            </span>
+                                                        </FieldDescription>
+                                                    </FieldContent>
+                                                </Field>
+                                            </FieldLabel>
+                                        );
+                                    })}
+                                </RadioGroup>
+                            )}
 
-                        {checkoutForm.errors.address_id && (
-                            <p className="mt-2 text-xs text-red-600 dark:text-red-400">
-                                {checkoutForm.errors.address_id}
-                            </p>
-                        )}
+                            <FieldError>{checkoutForm.errors.address_id}</FieldError>
 
-                        {showNewAddressForm && (
-                            <div className="mt-5 border-t border-zinc-100 pt-5 dark:border-zinc-800">
-                                <p className="mb-3 text-sm font-medium text-zinc-800 dark:text-zinc-200">
-                                    Cadastrar novo endereço
-                                </p>
-                                <AddressForm
-                                    submitLabel="Adicionar e usar endereço"
-                                    onSaved={() => setShowNewAddressForm(false)}
-                                />
-                            </div>
-                        )}
-                    </section>
+                            {showNewAddressForm && (
+                                <>
+                                    <Separator />
+                                    <div>
+                                        <p className="mb-3 text-sm font-medium text-foreground">
+                                            Cadastrar novo endereço
+                                        </p>
+                                        <AddressForm
+                                            submitLabel="Adicionar e usar endereço"
+                                            onSaved={() => setShowNewAddressForm(false)}
+                                        />
+                                    </div>
+                                </>
+                            )}
+                        </CardContent>
+                    </Card>
 
-                    <section className="rounded-2xl border border-zinc-200 bg-white p-6 shadow-xs dark:border-zinc-800 dark:bg-zinc-900">
-                        <h2 className="text-base font-semibold text-zinc-950 dark:text-white">
-                            3. Opções de Frete {selectedCep ? `(${selectedCep})` : ''}
-                        </h2>
-                        <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
-                            Peso total do pacote: {formatWeight(summary.total_weight_grams)}
-                        </p>
-
-                        {!shippingQuotes ? (
-                            <p className="mt-4 text-sm text-amber-700 dark:text-amber-400">
-                                Cadastre e selecione um endereço acima para calcular as modalidades de frete.
-                            </p>
-                        ) : (
-                            <div className="mt-4 space-y-3">
-                                {shippingQuotes.map((quote) => {
-                                    const active = checkoutForm.data.shipping_method === quote.method;
-                                    return (
-                                        <label
-                                            key={quote.method}
-                                            className={`flex cursor-pointer items-center justify-between gap-4 rounded-xl border p-4 text-sm transition ${
-                                                active
-                                                    ? 'border-zinc-900 bg-zinc-50 ring-1 ring-zinc-900 dark:border-zinc-300 dark:bg-zinc-950 dark:ring-zinc-300'
-                                                    : 'border-zinc-200 hover:border-zinc-300 dark:border-zinc-800 dark:hover:border-zinc-700'
-                                            }`}
-                                        >
-                                            <div className="flex items-start gap-3">
-                                                <input
-                                                    type="radio"
-                                                    name="shipping_method"
-                                                    checked={active}
-                                                    onChange={() => refreshPreview({ shipping_method: quote.method })}
-                                                    className="mt-1"
-                                                />
-                                                <div>
-                                                    <p className="font-semibold text-zinc-950 dark:text-white">
-                                                        {quote.label}
-                                                    </p>
-                                                    <p className="text-xs text-zinc-600 dark:text-zinc-400">
-                                                        {quote.description}
-                                                    </p>
-                                                    <p className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
-                                                        Prazo estimado: {quote.days} dia(s) útil(eis)
-                                                    </p>
-                                                </div>
-                                            </div>
-                                            <span className="font-semibold text-zinc-950 dark:text-white">
-                                                {Number(quote.cost) === 0 ? 'Grátis' : formatBRL(quote.cost)}
-                                            </span>
-                                        </label>
-                                    );
-                                })}
-                            </div>
-                        )}
-                    </section>
-
-                    <section className="rounded-2xl border border-zinc-200 bg-white p-6 shadow-xs dark:border-zinc-800 dark:bg-zinc-900">
-                        <h2 className="text-base font-semibold text-zinc-950 dark:text-white">4. Cupom & Pagamento</h2>
-
-                        <div className="mt-4 rounded-xl border border-zinc-200 bg-zinc-50 p-4 dark:border-zinc-800 dark:bg-zinc-950/70">
-                            <p className="text-xs font-semibold text-zinc-700 uppercase dark:text-zinc-300">
-                                Cupom de desconto
-                            </p>
-                            {appliedCoupon ? (
-                                <div className="mt-2 flex items-center justify-between text-xs">
-                                    <span className="font-mono font-bold text-emerald-700 dark:text-emerald-400">
-                                        {appliedCoupon.code} — {appliedCoupon.title}
-                                    </span>
-                                    <button
-                                        type="button"
-                                        onClick={removeCoupon}
-                                        className="cursor-pointer font-semibold text-red-600 hover:underline dark:text-red-400"
-                                    >
-                                        Remover
-                                    </button>
-                                </div>
+                    <Card className="shadow-xs">
+                        <CardHeader>
+                            <CardTitle className="flex items-center gap-2 text-base">
+                                <TruckIcon className="size-4 text-muted-foreground" />
+                                3. Opções de Frete {selectedCep ? `(${selectedCep})` : ''}
+                            </CardTitle>
+                            <CardDescription className="text-xs">
+                                Peso total do pacote: {formatWeight(summary.total_weight_grams)}
+                            </CardDescription>
+                        </CardHeader>
+                        <CardContent>
+                            {!shippingQuotes ? (
+                                <Alert className="border-warning/40 bg-warning/10">
+                                    <AlertTriangleIcon className="text-warning" />
+                                    <AlertTitle>Endereço necessário</AlertTitle>
+                                    <AlertDescription>
+                                        Cadastre e selecione um endereço acima para calcular as modalidades de frete.
+                                    </AlertDescription>
+                                </Alert>
                             ) : (
-                                <form onSubmit={applyCoupon} className="mt-2 flex gap-2">
-                                    <input
-                                        type="text"
-                                        value={couponForm.data.code}
-                                        onChange={(e) => couponForm.setData('code', e.target.value.toUpperCase())}
-                                        placeholder="Ex.: NATAL15"
-                                        className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 font-mono text-sm uppercase focus:border-zinc-900 focus:outline-none dark:border-zinc-700 dark:bg-zinc-900 dark:text-white"
-                                    />
-                                    <button
-                                        type="submit"
-                                        disabled={couponForm.processing}
-                                        className="cursor-pointer rounded-lg bg-zinc-900 px-4 py-2 text-xs font-semibold text-white dark:bg-white dark:text-zinc-950"
-                                    >
-                                        Aplicar
-                                    </button>
-                                </form>
+                                <RadioGroup
+                                    value={checkoutForm.data.shipping_method}
+                                    onValueChange={(value) => refreshPreview({ shipping_method: value })}
+                                    className="gap-3"
+                                >
+                                    {shippingQuotes.map((quote) => {
+                                        const radioId = `checkout-shipping-${quote.method}`;
+                                        return (
+                                            <FieldLabel
+                                                key={quote.method}
+                                                htmlFor={radioId}
+                                                className="cursor-pointer font-normal"
+                                            >
+                                                <Field
+                                                    orientation="horizontal"
+                                                    className="items-center justify-between"
+                                                >
+                                                    <div className="flex items-start gap-3">
+                                                        <RadioGroupItem
+                                                            value={quote.method}
+                                                            id={radioId}
+                                                            className="mt-0.5"
+                                                        />
+                                                        <FieldContent>
+                                                            <FieldTitle>{quote.label}</FieldTitle>
+                                                            <FieldDescription className="text-xs">
+                                                                {quote.description} · Prazo estimado: {quote.days}{' '}
+                                                                dia(s) útil(eis)
+                                                            </FieldDescription>
+                                                        </FieldContent>
+                                                    </div>
+                                                    <span className="shrink-0 font-semibold text-foreground tabular-nums">
+                                                        {Number(quote.cost) === 0 ? 'Grátis' : formatBRL(quote.cost)}
+                                                    </span>
+                                                </Field>
+                                            </FieldLabel>
+                                        );
+                                    })}
+                                </RadioGroup>
                             )}
-                            {couponForm.errors.code && (
-                                <p className="mt-1.5 text-xs text-red-600 dark:text-red-400">
-                                    {couponForm.errors.code}
-                                </p>
-                            )}
-                            {couponError && (
-                                <p className="mt-1.5 text-xs text-amber-700 dark:text-amber-400">{couponError}</p>
-                            )}
-                        </div>
+                        </CardContent>
+                    </Card>
 
-                        <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
-                            {[
-                                { value: 'pix', label: 'Pix', hint: '5% de desconto na hora' },
-                                { value: 'credit_card', label: 'Cartão de Crédito', hint: 'Até 6x sem juros' },
-                                { value: 'boleto', label: 'Boleto Bancário', hint: 'Compensação em 1 dia útil' },
-                            ].map((option) => {
-                                const active = checkoutForm.data.payment_method === option.value;
-                                return (
-                                    <label
-                                        key={option.value}
-                                        className={`cursor-pointer rounded-xl border p-4 text-sm transition ${
-                                            active
-                                                ? 'border-zinc-900 bg-zinc-50 ring-1 ring-zinc-900 dark:border-zinc-300 dark:bg-zinc-950 dark:ring-zinc-300'
-                                                : 'border-zinc-200 hover:border-zinc-300 dark:border-zinc-800 dark:hover:border-zinc-700'
-                                        }`}
-                                    >
-                                        <div className="flex items-center gap-2">
-                                            <input
-                                                type="radio"
-                                                name="payment_method"
-                                                checked={active}
-                                                onChange={() => refreshPreview({ payment_method: option.value })}
+                    <Card className="shadow-xs">
+                        <CardHeader>
+                            <CardTitle className="flex items-center gap-2 text-base">
+                                <TicketPercentIcon className="size-4 text-brand" />
+                                4. Cupom & Pagamento
+                            </CardTitle>
+                        </CardHeader>
+                        <CardContent className="flex flex-col gap-5">
+                            <div className="rounded-xl border bg-muted/40 p-4">
+                                <p className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
+                                    Cupom de desconto
+                                </p>
+                                {appliedCoupon ? (
+                                    <div className="mt-2 flex items-center justify-between text-xs">
+                                        <span className="inline-flex items-center gap-1.5 font-mono font-bold text-success">
+                                            <TagIcon className="size-3.5" />
+                                            {appliedCoupon.code} — {appliedCoupon.title}
+                                        </span>
+                                        <Button
+                                            type="button"
+                                            variant="ghost"
+                                            size="xs"
+                                            className="text-destructive hover:text-destructive"
+                                            onClick={removeCoupon}
+                                        >
+                                            Remover
+                                        </Button>
+                                    </div>
+                                ) : (
+                                    <form onSubmit={applyCoupon} className="mt-2 flex gap-2">
+                                        <InputGroup className="bg-background">
+                                            <InputGroupAddon align="inline-start">
+                                                <TagIcon />
+                                            </InputGroupAddon>
+                                            <InputGroupInput
+                                                type="text"
+                                                value={couponForm.data.code}
+                                                onChange={(e) =>
+                                                    couponForm.setData('code', e.target.value.toUpperCase())
+                                                }
+                                                placeholder="Ex.: NATAL15"
+                                                className="font-mono uppercase"
                                             />
-                                            <span className="font-semibold text-zinc-950 dark:text-white">
-                                                {option.label}
-                                            </span>
-                                        </div>
-                                        <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">{option.hint}</p>
-                                    </label>
-                                );
-                            })}
-                        </div>
-                    </section>
+                                        </InputGroup>
+                                        <Button type="submit" disabled={couponForm.processing}>
+                                            {couponForm.processing ? <Spinner data-icon="inline-start" /> : null}
+                                            Aplicar
+                                        </Button>
+                                    </form>
+                                )}
+                                <FieldError className="mt-1.5">{couponForm.errors.code}</FieldError>
+                                {couponError && <p className="mt-1.5 text-xs text-warning">{couponError}</p>}
+                            </div>
+
+                            <RadioGroup
+                                value={checkoutForm.data.payment_method}
+                                onValueChange={(value) => refreshPreview({ payment_method: value })}
+                                className="grid-cols-1 gap-3 sm:grid-cols-3"
+                            >
+                                {[
+                                    { value: 'pix', label: 'Pix', hint: '5% de desconto na hora', Icon: QrCodeIcon },
+                                    {
+                                        value: 'credit_card',
+                                        label: 'Cartão de Crédito',
+                                        hint: 'Até 6x sem juros',
+                                        Icon: CreditCardIcon,
+                                    },
+                                    {
+                                        value: 'boleto',
+                                        label: 'Boleto Bancário',
+                                        hint: 'Compensação em 1 dia útil',
+                                        Icon: BarcodeIcon,
+                                    },
+                                ].map(({ value, label, hint, Icon }) => {
+                                    const radioId = `checkout-payment-${value}`;
+                                    return (
+                                        <FieldLabel
+                                            key={value}
+                                            htmlFor={radioId}
+                                            className="cursor-pointer font-normal"
+                                        >
+                                            <Field orientation="horizontal" className="items-start">
+                                                <RadioGroupItem value={value} id={radioId} className="mt-0.5" />
+                                                <FieldContent>
+                                                    <FieldTitle>
+                                                        <Icon className="size-4 text-muted-foreground" />
+                                                        <span>{label}</span>
+                                                    </FieldTitle>
+                                                    <FieldDescription className="text-xs">{hint}</FieldDescription>
+                                                </FieldContent>
+                                            </Field>
+                                        </FieldLabel>
+                                    );
+                                })}
+                            </RadioGroup>
+                        </CardContent>
+                    </Card>
 
                     <CouponBanners
                         coupons={bannerCoupons}
@@ -409,56 +479,72 @@ export default function Checkout({
                 </div>
 
                 <aside>
-                    <form
-                        onSubmit={submitOrder}
-                        className="sticky top-24 rounded-2xl border border-zinc-200 bg-white p-6 shadow-xs dark:border-zinc-800 dark:bg-zinc-900"
-                    >
-                        <h2 className="text-base font-semibold text-zinc-950 dark:text-white">Resumo Verificado</h2>
+                    <form onSubmit={submitOrder} className="sticky top-24">
+                        <Card className="shadow-xs">
+                            <CardHeader>
+                                <CardTitle className="flex items-center gap-2 text-base">
+                                    <ShieldCheckIcon className="size-4 text-success" />
+                                    Resumo Verificado
+                                </CardTitle>
+                            </CardHeader>
 
-                        <div className="mt-4 space-y-2.5 text-sm">
-                            <div className="flex justify-between text-zinc-600 dark:text-zinc-400">
-                                <span>Subtotal ({summary.total_units} itens)</span>
-                                <span>{formatBRL(previewTotals.subtotal)}</span>
-                            </div>
-                            {Number(previewTotals.couponDiscount) > 0 && (
-                                <div className="flex justify-between text-emerald-700 dark:text-emerald-400">
-                                    <span>Cupom ({appliedCoupon?.code})</span>
-                                    <span>- {formatBRL(previewTotals.couponDiscount)}</span>
+                            <CardContent className="flex flex-col gap-2.5 text-sm">
+                                <div className="flex justify-between text-muted-foreground">
+                                    <span>Subtotal ({summary.total_units} itens)</span>
+                                    <span className="tabular-nums">{formatBRL(previewTotals.subtotal)}</span>
                                 </div>
-                            )}
-                            {Number(previewTotals.discount) > 0 && (
-                                <div className="flex justify-between text-emerald-700 dark:text-emerald-400">
-                                    <span>Desconto Pix (5%)</span>
-                                    <span>- {formatBRL(previewTotals.discount)}</span>
+                                {Number(previewTotals.couponDiscount) > 0 && (
+                                    <div className="flex justify-between text-success">
+                                        <span>Cupom ({appliedCoupon?.code})</span>
+                                        <span className="tabular-nums">
+                                            - {formatBRL(previewTotals.couponDiscount)}
+                                        </span>
+                                    </div>
+                                )}
+                                {Number(previewTotals.discount) > 0 && (
+                                    <div className="flex justify-between text-success">
+                                        <span>Desconto Pix (5%)</span>
+                                        <span className="tabular-nums">- {formatBRL(previewTotals.discount)}</span>
+                                    </div>
+                                )}
+                                <div className="flex justify-between text-muted-foreground">
+                                    <span>Frete</span>
+                                    <span className="tabular-nums">
+                                        {Number(previewTotals.shippingCost) === 0
+                                            ? 'Grátis'
+                                            : formatBRL(previewTotals.shippingCost)}
+                                    </span>
                                 </div>
-                            )}
-                            <div className="flex justify-between text-zinc-600 dark:text-zinc-400">
-                                <span>Frete</span>
-                                <span>
-                                    {Number(previewTotals.shippingCost) === 0
-                                        ? 'Grátis'
-                                        : formatBRL(previewTotals.shippingCost)}
-                                </span>
-                            </div>
-                            <div className="flex justify-between border-t border-zinc-200 pt-3 text-base font-semibold text-zinc-950 dark:border-zinc-800 dark:text-white">
-                                <span>Total</span>
-                                <span>{formatBRL(previewTotals.total)}</span>
-                            </div>
-                        </div>
+                                <Separator />
+                                <div className="flex justify-between text-base font-semibold text-foreground">
+                                    <span>Total</span>
+                                    <span className="tabular-nums">{formatBRL(previewTotals.total)}</span>
+                                </div>
 
-                        {(errorsMap.cart || errorsMap.coupon) && (
-                            <p className="mt-3 rounded-lg bg-red-50 p-3 text-xs text-red-700 dark:bg-red-950/60 dark:text-red-300">
-                                {errorsMap.cart || errorsMap.coupon}
-                            </p>
-                        )}
+                                {(errorsMap.cart || errorsMap.coupon) && (
+                                    <Alert variant="destructive" className="mt-2">
+                                        <AlertTriangleIcon />
+                                        <AlertDescription>{errorsMap.cart || errorsMap.coupon}</AlertDescription>
+                                    </Alert>
+                                )}
+                            </CardContent>
 
-                        <button
-                            type="submit"
-                            disabled={!canSubmit || checkoutForm.processing}
-                            className="mt-6 w-full cursor-pointer rounded-xl bg-[#F53003] px-4 py-3 text-sm font-semibold text-white transition hover:bg-[#d92a02] disabled:cursor-not-allowed disabled:bg-zinc-300 dark:disabled:bg-zinc-700"
-                        >
-                            {checkoutForm.processing ? 'Processando pedido...' : 'Confirmar Pedido'}
-                        </button>
+                            <CardFooter className="bg-transparent">
+                                <Button
+                                    type="submit"
+                                    size="lg"
+                                    disabled={!canSubmit || checkoutForm.processing}
+                                    className="w-full bg-brand text-brand-foreground hover:bg-brand/90"
+                                >
+                                    {checkoutForm.processing ? (
+                                        <Spinner data-icon="inline-start" />
+                                    ) : (
+                                        <ShieldCheckIcon data-icon="inline-start" />
+                                    )}
+                                    {checkoutForm.processing ? 'Processando pedido...' : 'Confirmar Pedido'}
+                                </Button>
+                            </CardFooter>
+                        </Card>
                     </form>
                 </aside>
             </div>

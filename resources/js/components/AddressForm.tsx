@@ -1,4 +1,11 @@
 import { useForm } from '@inertiajs/react';
+import { SaveIcon } from 'lucide-react';
+
+import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field';
+import { Input } from '@/components/ui/input';
+import { Spinner } from '@/components/ui/spinner';
 
 export default function AddressForm({
     onSaved,
@@ -31,147 +38,137 @@ export default function AddressForm({
         });
     }
 
-    const inputClass =
-        'w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 focus:border-zinc-900 focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100 dark:focus:border-zinc-400';
-
     return (
-        <form onSubmit={handleSubmit} className="grid grid-cols-1 gap-4 sm:grid-cols-6">
-            <div className="sm:col-span-2">
-                <label className="mb-1 block text-xs font-medium text-zinc-700 dark:text-zinc-300">Apelido</label>
-                <input
-                    type="text"
-                    value={data.label}
-                    onChange={(e) => setData('label', e.target.value)}
-                    placeholder="Casa, Trabalho..."
-                    className={inputClass}
-                />
-                {errors.label && <p className="mt-1 text-xs text-red-600 dark:text-red-400">{errors.label}</p>}
-            </div>
-
-            <div className="sm:col-span-4">
-                <label className="mb-1 block text-xs font-medium text-zinc-700 dark:text-zinc-300">Destinatário</label>
-                <input
-                    type="text"
-                    value={data.recipient_name}
-                    onChange={(e) => setData('recipient_name', e.target.value)}
-                    placeholder="Nome completo de quem vai receber"
-                    className={inputClass}
-                />
-                {errors.recipient_name && (
-                    <p className="mt-1 text-xs text-red-600 dark:text-red-400">{errors.recipient_name}</p>
-                )}
-            </div>
-
-            <div className="sm:col-span-2">
-                <label className="mb-1 block text-xs font-medium text-zinc-700 dark:text-zinc-300">CEP</label>
-                <input
-                    type="text"
-                    value={data.cep}
-                    onChange={(e) => setData('cep', e.target.value)}
-                    placeholder="01310-100"
-                    className={inputClass}
-                />
-                {errors.cep && <p className="mt-1 text-xs text-red-600 dark:text-red-400">{errors.cep}</p>}
-            </div>
-
-            <div className="sm:col-span-3">
-                <label className="mb-1 block text-xs font-medium text-zinc-700 dark:text-zinc-300">
-                    Rua / Logradouro
-                </label>
-                <input
-                    type="text"
-                    value={data.street}
-                    onChange={(e) => setData('street', e.target.value)}
-                    placeholder="Avenida Paulista"
-                    className={inputClass}
-                />
-                {errors.street && <p className="mt-1 text-xs text-red-600 dark:text-red-400">{errors.street}</p>}
-            </div>
-
-            <div className="sm:col-span-1">
-                <label className="mb-1 block text-xs font-medium text-zinc-700 dark:text-zinc-300">Número</label>
-                <input
-                    type="text"
-                    value={data.number}
-                    onChange={(e) => setData('number', e.target.value)}
-                    placeholder="1000"
-                    className={inputClass}
-                />
-                {errors.number && <p className="mt-1 text-xs text-red-600 dark:text-red-400">{errors.number}</p>}
-            </div>
-
-            <div className="sm:col-span-2">
-                <label className="mb-1 block text-xs font-medium text-zinc-700 dark:text-zinc-300">Complemento</label>
-                <input
-                    type="text"
-                    value={data.complement}
-                    onChange={(e) => setData('complement', e.target.value)}
-                    placeholder="Apto, bloco (opcional)"
-                    className={inputClass}
-                />
-                {errors.complement && (
-                    <p className="mt-1 text-xs text-red-600 dark:text-red-400">{errors.complement}</p>
-                )}
-            </div>
-
-            <div className="sm:col-span-2">
-                <label className="mb-1 block text-xs font-medium text-zinc-700 dark:text-zinc-300">Bairro</label>
-                <input
-                    type="text"
-                    value={data.neighborhood}
-                    onChange={(e) => setData('neighborhood', e.target.value)}
-                    placeholder="Bela Vista"
-                    className={inputClass}
-                />
-                {errors.neighborhood && (
-                    <p className="mt-1 text-xs text-red-600 dark:text-red-400">{errors.neighborhood}</p>
-                )}
-            </div>
-
-            <div className="sm:col-span-1">
-                <label className="mb-1 block text-xs font-medium text-zinc-700 dark:text-zinc-300">Cidade</label>
-                <input
-                    type="text"
-                    value={data.city}
-                    onChange={(e) => setData('city', e.target.value)}
-                    placeholder="São Paulo"
-                    className={inputClass}
-                />
-                {errors.city && <p className="mt-1 text-xs text-red-600 dark:text-red-400">{errors.city}</p>}
-            </div>
-
-            <div className="sm:col-span-1">
-                <label className="mb-1 block text-xs font-medium text-zinc-700 dark:text-zinc-300">UF</label>
-                <input
-                    type="text"
-                    maxLength={2}
-                    value={data.state}
-                    onChange={(e) => setData('state', e.target.value.toUpperCase())}
-                    placeholder="SP"
-                    className={`${inputClass} uppercase`}
-                />
-                {errors.state && <p className="mt-1 text-xs text-red-600 dark:text-red-400">{errors.state}</p>}
-            </div>
-
-            <div className="flex items-center justify-between gap-4 sm:col-span-6">
-                <label className="inline-flex items-center gap-2 text-sm text-zinc-700 dark:text-zinc-300">
-                    <input
-                        type="checkbox"
-                        checked={data.is_default}
-                        onChange={(e) => setData('is_default', e.target.checked)}
-                        className="rounded border-zinc-300 dark:border-zinc-700"
+        <form onSubmit={handleSubmit}>
+            <FieldGroup className="grid grid-cols-1 gap-4 sm:grid-cols-6">
+                <Field data-invalid={Boolean(errors.label) || undefined} className="sm:col-span-2">
+                    <FieldLabel htmlFor="addr-label">Apelido</FieldLabel>
+                    <Input
+                        id="addr-label"
+                        value={data.label}
+                        aria-invalid={Boolean(errors.label) || undefined}
+                        onChange={(e) => setData('label', e.target.value)}
+                        placeholder="Casa, Trabalho..."
                     />
-                    Definir como endereço padrão
-                </label>
+                    {errors.label && <FieldError>{errors.label}</FieldError>}
+                </Field>
 
-                <button
-                    type="submit"
-                    disabled={processing}
-                    className="cursor-pointer rounded-lg bg-zinc-900 px-4 py-2 text-sm font-medium text-white transition hover:bg-zinc-800 disabled:opacity-50 dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200"
-                >
-                    {processing ? 'Salvando...' : submitLabel}
-                </button>
-            </div>
+                <Field data-invalid={Boolean(errors.recipient_name) || undefined} className="sm:col-span-4">
+                    <FieldLabel htmlFor="addr-recipient">Destinatário</FieldLabel>
+                    <Input
+                        id="addr-recipient"
+                        value={data.recipient_name}
+                        aria-invalid={Boolean(errors.recipient_name) || undefined}
+                        onChange={(e) => setData('recipient_name', e.target.value)}
+                        placeholder="Nome completo de quem vai receber"
+                    />
+                    {errors.recipient_name && <FieldError>{errors.recipient_name}</FieldError>}
+                </Field>
+
+                <Field data-invalid={Boolean(errors.cep) || undefined} className="sm:col-span-2">
+                    <FieldLabel htmlFor="addr-cep">CEP</FieldLabel>
+                    <Input
+                        id="addr-cep"
+                        value={data.cep}
+                        aria-invalid={Boolean(errors.cep) || undefined}
+                        onChange={(e) => setData('cep', e.target.value)}
+                        placeholder="01310-100"
+                    />
+                    {errors.cep && <FieldError>{errors.cep}</FieldError>}
+                </Field>
+
+                <Field data-invalid={Boolean(errors.street) || undefined} className="sm:col-span-3">
+                    <FieldLabel htmlFor="addr-street">Rua / Logradouro</FieldLabel>
+                    <Input
+                        id="addr-street"
+                        value={data.street}
+                        aria-invalid={Boolean(errors.street) || undefined}
+                        onChange={(e) => setData('street', e.target.value)}
+                        placeholder="Avenida Paulista"
+                    />
+                    {errors.street && <FieldError>{errors.street}</FieldError>}
+                </Field>
+
+                <Field data-invalid={Boolean(errors.number) || undefined} className="sm:col-span-1">
+                    <FieldLabel htmlFor="addr-number">Número</FieldLabel>
+                    <Input
+                        id="addr-number"
+                        value={data.number}
+                        aria-invalid={Boolean(errors.number) || undefined}
+                        onChange={(e) => setData('number', e.target.value)}
+                        placeholder="1000"
+                    />
+                    {errors.number && <FieldError>{errors.number}</FieldError>}
+                </Field>
+
+                <Field data-invalid={Boolean(errors.complement) || undefined} className="sm:col-span-2">
+                    <FieldLabel htmlFor="addr-complement">Complemento</FieldLabel>
+                    <Input
+                        id="addr-complement"
+                        value={data.complement}
+                        aria-invalid={Boolean(errors.complement) || undefined}
+                        onChange={(e) => setData('complement', e.target.value)}
+                        placeholder="Apto, bloco (opcional)"
+                    />
+                    {errors.complement && <FieldError>{errors.complement}</FieldError>}
+                </Field>
+
+                <Field data-invalid={Boolean(errors.neighborhood) || undefined} className="sm:col-span-2">
+                    <FieldLabel htmlFor="addr-neighborhood">Bairro</FieldLabel>
+                    <Input
+                        id="addr-neighborhood"
+                        value={data.neighborhood}
+                        aria-invalid={Boolean(errors.neighborhood) || undefined}
+                        onChange={(e) => setData('neighborhood', e.target.value)}
+                        placeholder="Bela Vista"
+                    />
+                    {errors.neighborhood && <FieldError>{errors.neighborhood}</FieldError>}
+                </Field>
+
+                <Field data-invalid={Boolean(errors.city) || undefined} className="sm:col-span-1">
+                    <FieldLabel htmlFor="addr-city">Cidade</FieldLabel>
+                    <Input
+                        id="addr-city"
+                        value={data.city}
+                        aria-invalid={Boolean(errors.city) || undefined}
+                        onChange={(e) => setData('city', e.target.value)}
+                        placeholder="São Paulo"
+                    />
+                    {errors.city && <FieldError>{errors.city}</FieldError>}
+                </Field>
+
+                <Field data-invalid={Boolean(errors.state) || undefined} className="sm:col-span-1">
+                    <FieldLabel htmlFor="addr-state">UF</FieldLabel>
+                    <Input
+                        id="addr-state"
+                        maxLength={2}
+                        value={data.state}
+                        aria-invalid={Boolean(errors.state) || undefined}
+                        onChange={(e) => setData('state', e.target.value.toUpperCase())}
+                        placeholder="SP"
+                        className="uppercase"
+                    />
+                    {errors.state && <FieldError>{errors.state}</FieldError>}
+                </Field>
+
+                <div className="flex flex-wrap items-center justify-between gap-4 sm:col-span-6">
+                    <Field orientation="horizontal" className="w-auto">
+                        <Checkbox
+                            id="addr-default"
+                            checked={data.is_default}
+                            onCheckedChange={(checked) => setData('is_default', checked === true)}
+                        />
+                        <FieldLabel htmlFor="addr-default" className="font-normal">
+                            Definir como endereço padrão
+                        </FieldLabel>
+                    </Field>
+
+                    <Button type="submit" disabled={processing}>
+                        {processing ? <Spinner data-icon="inline-start" /> : <SaveIcon data-icon="inline-start" />}
+                        {processing ? 'Salvando...' : submitLabel}
+                    </Button>
+                </div>
+            </FieldGroup>
         </form>
     );
 }

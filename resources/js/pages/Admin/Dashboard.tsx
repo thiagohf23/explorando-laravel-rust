@@ -1,9 +1,24 @@
 import { Head, Link } from '@inertiajs/react';
+import {
+    AlertTriangleIcon,
+    ArrowRightIcon,
+    FlameIcon,
+    FolderTreeIcon,
+    PackageIcon,
+    SearchIcon,
+    ShoppingBagIcon,
+    SnowflakeIcon,
+    SparklesIcon,
+} from 'lucide-react';
 
-import AdminNav from '../../components/AdminNav';
-import StoreLayout from '../../layouts/StoreLayout';
-import { formatBRL, orderStatusLabel } from '../../lib/format';
-import type { Order, Product, SearchTerm, StoreSetting } from '../../types/store';
+import AdminNav from '@/components/AdminNav';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import StoreLayout from '@/layouts/StoreLayout';
+import { formatBRL, orderStatusLabel } from '@/lib/format';
+import type { Order, Product, SearchTerm, StoreSetting } from '@/types/store';
 
 interface Props {
     stats: {
@@ -37,10 +52,8 @@ export default function Dashboard({
             <Head title="Painel Admin — LojaRust" />
 
             <div className="mb-4">
-                <h1 className="text-2xl font-semibold tracking-tight text-zinc-950 dark:text-white">
-                    Painel Administrativo
-                </h1>
-                <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
+                <h1 className="text-2xl font-semibold tracking-tight text-foreground">Painel Administrativo</h1>
+                <p className="mt-1 text-sm text-muted-foreground">
                     Telemetria real de vendas e buscas, gestão de categorias, badges, pedidos e campanha da vitrine.
                 </p>
             </div>
@@ -48,189 +61,283 @@ export default function Dashboard({
             <AdminNav />
 
             <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                <Link
-                    href="/admin/products"
-                    className="rounded-2xl border border-zinc-200 bg-white p-5 shadow-xs transition hover:border-zinc-300 dark:border-zinc-800 dark:bg-zinc-900 dark:hover:border-zinc-700"
-                >
-                    <p className="text-xs font-medium text-zinc-500 uppercase dark:text-zinc-400">Produtos ativos</p>
-                    <p className="mt-2 text-3xl font-semibold text-zinc-950 dark:text-white">
-                        {stats.activeProductsCount}
-                        <span className="ml-1.5 text-sm font-normal text-zinc-500">/ {stats.productsCount}</span>
-                    </p>
-                    <p className="mt-2 text-xs text-amber-600 dark:text-amber-400">
-                        {stats.lowStockCount} com estoque baixo (≤ 5)
-                    </p>
+                <Link href="/admin/products" className="group block">
+                    <Card className="h-full shadow-xs transition group-hover:ring-foreground/25">
+                        <CardHeader>
+                            <CardDescription className="text-xs font-medium tracking-wider uppercase">
+                                Produtos ativos
+                            </CardDescription>
+                            <CardAction>
+                                <PackageIcon className="size-4 text-muted-foreground" />
+                            </CardAction>
+                            <CardTitle className="text-3xl font-semibold tabular-nums">
+                                {stats.activeProductsCount}
+                                <span className="ml-1.5 text-sm font-normal text-muted-foreground">
+                                    / {stats.productsCount}
+                                </span>
+                            </CardTitle>
+                        </CardHeader>
+                        <CardContent>
+                            <p className="text-xs text-warning">{stats.lowStockCount} com estoque baixo (≤ 5)</p>
+                        </CardContent>
+                    </Card>
                 </Link>
 
-                <Link
-                    href="/admin/categories"
-                    className="rounded-2xl border border-zinc-200 bg-white p-5 shadow-xs transition hover:border-zinc-300 dark:border-zinc-800 dark:bg-zinc-900 dark:hover:border-zinc-700"
-                >
-                    <p className="text-xs font-medium text-zinc-500 uppercase dark:text-zinc-400">
-                        Categorias & Badges
-                    </p>
-                    <p className="mt-2 text-3xl font-semibold text-zinc-950 dark:text-white">{stats.categoriesCount}</p>
-                    <p className="mt-2 text-xs text-zinc-500 dark:text-zinc-400">
-                        {stats.electronicCategoriesCount} eletrônicas · {stats.badgesCount} badges
-                    </p>
+                <Link href="/admin/categories" className="group block">
+                    <Card className="h-full shadow-xs transition group-hover:ring-foreground/25">
+                        <CardHeader>
+                            <CardDescription className="text-xs font-medium tracking-wider uppercase">
+                                Categorias & Badges
+                            </CardDescription>
+                            <CardAction>
+                                <FolderTreeIcon className="size-4 text-muted-foreground" />
+                            </CardAction>
+                            <CardTitle className="text-3xl font-semibold tabular-nums">
+                                {stats.categoriesCount}
+                            </CardTitle>
+                        </CardHeader>
+                        <CardContent>
+                            <p className="text-xs text-muted-foreground">
+                                {stats.electronicCategoriesCount} eletrônicas · {stats.badgesCount} badges
+                            </p>
+                        </CardContent>
+                    </Card>
                 </Link>
 
-                <Link
-                    href="/admin/orders"
-                    className="rounded-2xl border border-zinc-200 bg-white p-5 shadow-xs transition hover:border-zinc-300 dark:border-zinc-800 dark:bg-zinc-900 dark:hover:border-zinc-700"
-                >
-                    <p className="text-xs font-medium text-zinc-500 uppercase dark:text-zinc-400">Pedidos & Receita</p>
-                    <p className="mt-2 text-2xl font-semibold text-zinc-950 dark:text-white">
-                        {formatBRL(stats.totalRevenue)}
-                    </p>
-                    <p className="mt-2 text-xs text-emerald-600 dark:text-emerald-400">
-                        {stats.ordersCount} pedido(s) · gerenciar envio →
-                    </p>
+                <Link href="/admin/orders" className="group block">
+                    <Card className="h-full shadow-xs transition group-hover:ring-foreground/25">
+                        <CardHeader>
+                            <CardDescription className="text-xs font-medium tracking-wider uppercase">
+                                Pedidos & Receita
+                            </CardDescription>
+                            <CardAction>
+                                <ShoppingBagIcon className="size-4 text-muted-foreground" />
+                            </CardAction>
+                            <CardTitle className="text-2xl font-semibold tabular-nums">
+                                {formatBRL(stats.totalRevenue)}
+                            </CardTitle>
+                        </CardHeader>
+                        <CardContent>
+                            <p className="inline-flex items-center gap-1 text-xs text-success">
+                                <span>{stats.ordersCount} pedido(s) · gerenciar envio</span>
+                                <ArrowRightIcon className="size-3" />
+                            </p>
+                        </CardContent>
+                    </Card>
                 </Link>
 
-                <Link
-                    href="/admin/appearance"
-                    className="rounded-2xl border border-zinc-200 bg-white p-5 shadow-xs transition hover:border-zinc-300 dark:border-zinc-800 dark:bg-zinc-900 dark:hover:border-zinc-700"
-                >
-                    <p className="text-xs font-medium text-zinc-500 uppercase dark:text-zinc-400">
-                        Campanha ({stats.couponsCount} cupons)
-                    </p>
-                    <p className="mt-2 text-xl font-semibold text-zinc-950 capitalize dark:text-white">
-                        {settings.theme_preset === 'natal' ? '🎄 Natal' : settings.theme_preset}
-                    </p>
-                    <p className="mt-2 text-xs text-zinc-500 dark:text-zinc-400">
-                        Neve: {settings.snow_enabled ? 'Ativada' : 'Desativada'} · Frete ≥{' '}
-                        {formatBRL(settings.free_shipping_threshold)}
-                    </p>
+                <Link href="/admin/appearance" className="group block">
+                    <Card className="h-full shadow-xs transition group-hover:ring-foreground/25">
+                        <CardHeader>
+                            <CardDescription className="text-xs font-medium tracking-wider uppercase">
+                                Campanha ({stats.couponsCount} cupons)
+                            </CardDescription>
+                            <CardAction>
+                                <SparklesIcon className="size-4 text-muted-foreground" />
+                            </CardAction>
+                            <CardTitle className="text-xl font-semibold capitalize">
+                                {settings.theme_preset === 'natal'
+                                    ? 'Especial de Natal'
+                                    : settings.theme_preset === 'black_friday'
+                                      ? 'Black Friday'
+                                      : 'Padrão Clean'}
+                            </CardTitle>
+                        </CardHeader>
+                        <CardContent>
+                            <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                                <SnowflakeIcon className="size-3.5" />
+                                Neve: {settings.snow_enabled ? 'Ativada' : 'Desativada'} · Frete ≥{' '}
+                                {formatBRL(settings.free_shipping_threshold)}
+                            </p>
+                        </CardContent>
+                    </Card>
                 </Link>
             </section>
 
             <section className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-2">
-                <div className="rounded-2xl border border-zinc-200 bg-white p-6 shadow-xs dark:border-zinc-800 dark:bg-zinc-900">
-                    <div className="flex items-center justify-between gap-2">
-                        <h2 className="text-base font-semibold text-zinc-950 dark:text-white">
-                            🔥 Produtos Mais Vendidos (Real)
-                        </h2>
-                        <Link href="/admin/orders" className="text-xs font-medium text-[#F53003] hover:underline">
-                            Ver pedidos →
-                        </Link>
-                    </div>
-                    {bestSellers.length === 0 ? (
-                        <p className="mt-3 text-sm text-zinc-500 dark:text-zinc-400">
-                            Nenhuma venda confirmada registrada ainda.
-                        </p>
-                    ) : (
-                        <ul className="mt-4 divide-y divide-zinc-100 dark:divide-zinc-800">
-                            {bestSellers.map((item) => (
-                                <li key={item.id} className="flex items-center justify-between py-2.5 text-sm">
-                                    <div>
-                                        <span className="font-medium text-zinc-950 dark:text-white">{item.name}</span>
-                                        <span className="ml-2 text-xs text-zinc-500 dark:text-zinc-400">
-                                            {item.category_icon} {item.category}
-                                        </span>
-                                    </div>
-                                    <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-bold text-amber-800 dark:bg-amber-950/70 dark:text-amber-200">
-                                        {item.units_sold ?? 0} un.
-                                    </span>
-                                </li>
-                            ))}
-                        </ul>
-                    )}
-                </div>
+                <Card className="shadow-xs">
+                    <CardHeader>
+                        <CardTitle className="flex items-center gap-2 text-base">
+                            <FlameIcon className="size-4 text-warning" />
+                            Produtos Mais Vendidos (Real)
+                        </CardTitle>
+                        <CardAction>
+                            <Button variant="link" size="xs" className="text-brand" asChild>
+                                <Link href="/admin/orders">
+                                    Ver pedidos
+                                    <ArrowRightIcon data-icon="inline-end" />
+                                </Link>
+                            </Button>
+                        </CardAction>
+                    </CardHeader>
+                    <CardContent>
+                        {bestSellers.length === 0 ? (
+                            <p className="text-sm text-muted-foreground">Nenhuma venda confirmada registrada ainda.</p>
+                        ) : (
+                            <Table>
+                                <TableHeader>
+                                    <TableRow>
+                                        <TableHead>Produto</TableHead>
+                                        <TableHead>Categoria</TableHead>
+                                        <TableHead className="text-right">Vendas</TableHead>
+                                    </TableRow>
+                                </TableHeader>
+                                <TableBody>
+                                    {bestSellers.map((item) => (
+                                        <TableRow key={item.id}>
+                                            <TableCell className="whitespace-normal font-medium text-foreground">
+                                                {item.name}
+                                            </TableCell>
+                                            <TableCell className="text-xs text-muted-foreground">
+                                                {item.category_icon} {item.category}
+                                            </TableCell>
+                                            <TableCell className="text-right">
+                                                <Badge className="bg-warning/15 font-semibold text-warning tabular-nums">
+                                                    {item.units_sold ?? 0} un.
+                                                </Badge>
+                                            </TableCell>
+                                        </TableRow>
+                                    ))}
+                                </TableBody>
+                            </Table>
+                        )}
+                    </CardContent>
+                </Card>
 
-                <div className="rounded-2xl border border-zinc-200 bg-white p-6 shadow-xs dark:border-zinc-800 dark:bg-zinc-900">
-                    <h2 className="text-base font-semibold text-zinc-950 dark:text-white">
-                        🔍 Termos Mais Buscados pelos Clientes
-                    </h2>
-                    {topSearches.length === 0 ? (
-                        <p className="mt-3 text-sm text-zinc-500 dark:text-zinc-400">Nenhuma busca registrada ainda.</p>
-                    ) : (
-                        <ul className="mt-4 divide-y divide-zinc-100 dark:divide-zinc-800">
-                            {topSearches.map((term) => (
-                                <li key={term.id} className="flex items-center justify-between py-2.5 text-sm">
-                                    <div className="flex items-center gap-2">
-                                        <span className="font-mono font-semibold text-zinc-900 dark:text-zinc-100">
-                                            “{term.term}”
-                                        </span>
-                                        {term.last_results_count === 0 && (
-                                            <span className="rounded-full bg-red-100 px-2 py-0.5 text-[10px] font-bold text-red-700 dark:bg-red-950/60 dark:text-red-300">
-                                                Sem resultado
-                                            </span>
-                                        )}
-                                    </div>
-                                    <span className="text-xs text-zinc-500 dark:text-zinc-400">
-                                        {term.hits_count} busca(s) · {term.last_results_count} item(ns)
-                                    </span>
-                                </li>
-                            ))}
-                        </ul>
-                    )}
-                </div>
+                <Card className="shadow-xs">
+                    <CardHeader>
+                        <CardTitle className="flex items-center gap-2 text-base">
+                            <SearchIcon className="size-4 text-muted-foreground" />
+                            Termos Mais Buscados pelos Clientes
+                        </CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                        {topSearches.length === 0 ? (
+                            <p className="text-sm text-muted-foreground">Nenhuma busca registrada ainda.</p>
+                        ) : (
+                            <Table>
+                                <TableHeader>
+                                    <TableRow>
+                                        <TableHead>Termo</TableHead>
+                                        <TableHead className="text-right">Buscas</TableHead>
+                                        <TableHead className="text-right">Resultados</TableHead>
+                                    </TableRow>
+                                </TableHeader>
+                                <TableBody>
+                                    {topSearches.map((term) => (
+                                        <TableRow key={term.id}>
+                                            <TableCell className="font-mono font-semibold text-foreground">
+                                                <span className="flex items-center gap-2">
+                                                    <span>“{term.term}”</span>
+                                                    {term.last_results_count === 0 && (
+                                                        <Badge variant="destructive" className="text-[10px]">
+                                                            Sem resultado
+                                                        </Badge>
+                                                    )}
+                                                </span>
+                                            </TableCell>
+                                            <TableCell className="text-right text-xs text-muted-foreground tabular-nums">
+                                                {term.hits_count}x
+                                            </TableCell>
+                                            <TableCell className="text-right text-xs text-muted-foreground tabular-nums">
+                                                {term.last_results_count} item(ns)
+                                            </TableCell>
+                                        </TableRow>
+                                    ))}
+                                </TableBody>
+                            </Table>
+                        )}
+                    </CardContent>
+                </Card>
             </section>
 
             <section className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
-                <div className="rounded-2xl border border-zinc-200 bg-white p-6 shadow-xs dark:border-zinc-800 dark:bg-zinc-900">
-                    <div className="flex items-center justify-between gap-2">
-                        <h2 className="text-base font-semibold text-zinc-950 dark:text-white">
-                            ⚠️ Estoque Crítico (≤ 5 unidades)
-                        </h2>
-                        <Link href="/admin/products" className="text-xs font-medium text-[#F53003] hover:underline">
-                            Repor estoque →
-                        </Link>
-                    </div>
-                    {lowStockProducts.length === 0 ? (
-                        <p className="mt-3 text-sm text-emerald-700 dark:text-emerald-400">
-                            Todos os produtos ativos estão com estoque confortável.
-                        </p>
-                    ) : (
-                        <ul className="mt-4 divide-y divide-zinc-100 dark:divide-zinc-800">
-                            {lowStockProducts.map((product) => (
-                                <li key={product.id} className="flex items-center justify-between py-2.5 text-sm">
-                                    <span className="font-medium text-zinc-950 dark:text-white">{product.name}</span>
-                                    <span
-                                        className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${
-                                            product.stock === 0
-                                                ? 'bg-red-100 text-red-700 dark:bg-red-950/60 dark:text-red-300'
-                                                : 'bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-200'
-                                        }`}
-                                    >
-                                        {product.stock} restante(s)
-                                    </span>
-                                </li>
-                            ))}
-                        </ul>
-                    )}
-                </div>
+                <Card className="shadow-xs">
+                    <CardHeader>
+                        <CardTitle className="flex items-center gap-2 text-base">
+                            <AlertTriangleIcon className="size-4 text-warning" />
+                            Estoque Crítico (≤ 5 unidades)
+                        </CardTitle>
+                        <CardAction>
+                            <Button variant="link" size="xs" className="text-brand" asChild>
+                                <Link href="/admin/products">
+                                    Repor estoque
+                                    <ArrowRightIcon data-icon="inline-end" />
+                                </Link>
+                            </Button>
+                        </CardAction>
+                    </CardHeader>
+                    <CardContent>
+                        {lowStockProducts.length === 0 ? (
+                            <p className="text-sm text-success">
+                                Todos os produtos ativos estão com estoque confortável.
+                            </p>
+                        ) : (
+                            <Table>
+                                <TableBody>
+                                    {lowStockProducts.map((product) => (
+                                        <TableRow key={product.id}>
+                                            <TableCell className="whitespace-normal font-medium text-foreground">
+                                                {product.name}
+                                            </TableCell>
+                                            <TableCell className="text-right">
+                                                <Badge
+                                                    variant={product.stock === 0 ? 'destructive' : 'secondary'}
+                                                    className={
+                                                        product.stock > 0
+                                                            ? 'bg-warning/15 font-semibold text-warning'
+                                                            : undefined
+                                                    }
+                                                >
+                                                    {product.stock} restante(s)
+                                                </Badge>
+                                            </TableCell>
+                                        </TableRow>
+                                    ))}
+                                </TableBody>
+                            </Table>
+                        )}
+                    </CardContent>
+                </Card>
 
-                <div className="rounded-2xl border border-zinc-200 bg-white p-6 shadow-xs dark:border-zinc-800 dark:bg-zinc-900">
-                    <div className="flex items-center justify-between gap-2">
-                        <h2 className="text-base font-semibold text-zinc-950 dark:text-white">Pedidos Recentes</h2>
-                        <Link href="/admin/orders" className="text-xs font-medium text-[#F53003] hover:underline">
-                            Gerenciar todos →
-                        </Link>
-                    </div>
-                    {recentOrders.length === 0 ? (
-                        <p className="mt-3 text-sm text-zinc-500 dark:text-zinc-400">Nenhum pedido registrado ainda.</p>
-                    ) : (
-                        <div className="mt-4 divide-y divide-zinc-100 dark:divide-zinc-800">
-                            {recentOrders.map((order) => (
-                                <div key={order.id} className="flex items-center justify-between py-2.5 text-sm">
-                                    <div>
-                                        <span className="font-semibold text-zinc-950 dark:text-white">
-                                            {order.order_number}
-                                        </span>
-                                        <span className="ml-2 text-xs text-zinc-500 dark:text-zinc-400">
-                                            {order.recipient_name} · {orderStatusLabel(order.status)}
-                                        </span>
-                                    </div>
-                                    <span className="font-semibold text-zinc-950 dark:text-white">
-                                        {formatBRL(order.total)}
-                                    </span>
-                                </div>
-                            ))}
-                        </div>
-                    )}
-                </div>
+                <Card className="shadow-xs">
+                    <CardHeader>
+                        <CardTitle className="text-base">Pedidos Recentes</CardTitle>
+                        <CardAction>
+                            <Button variant="link" size="xs" className="text-brand" asChild>
+                                <Link href="/admin/orders">
+                                    Gerenciar todos
+                                    <ArrowRightIcon data-icon="inline-end" />
+                                </Link>
+                            </Button>
+                        </CardAction>
+                    </CardHeader>
+                    <CardContent>
+                        {recentOrders.length === 0 ? (
+                            <p className="text-sm text-muted-foreground">Nenhum pedido registrado ainda.</p>
+                        ) : (
+                            <Table>
+                                <TableBody>
+                                    {recentOrders.map((order) => (
+                                        <TableRow key={order.id}>
+                                            <TableCell>
+                                                <span className="font-mono font-semibold text-foreground">
+                                                    {order.order_number}
+                                                </span>
+                                                <span className="ml-2 text-xs text-muted-foreground">
+                                                    {order.recipient_name} · {orderStatusLabel(order.status)}
+                                                </span>
+                                            </TableCell>
+                                            <TableCell className="text-right font-semibold text-foreground tabular-nums">
+                                                {formatBRL(order.total)}
+                                            </TableCell>
+                                        </TableRow>
+                                    ))}
+                                </TableBody>
+                            </Table>
+                        )}
+                    </CardContent>
+                </Card>
             </section>
         </StoreLayout>
     );
